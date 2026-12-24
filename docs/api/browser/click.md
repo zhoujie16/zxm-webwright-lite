@@ -4,6 +4,9 @@
 
 ```json
 {"tabId": 2010668005, "ref": "e21"}
+```
+
+```json
 {"tabId": 2010668005, "selector": ".menu .delete"}
 ```
 

@@ -6,6 +6,9 @@
 
 ```json
 {"tabId": 2010670345, "selector": ".user-info .avatar img"}
+```
+
+```json
 {"tabId": 2010670345, "url": "https://cdn.example.com/avatar.webp"}
 ```
 

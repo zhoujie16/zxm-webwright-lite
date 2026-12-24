@@ -14,20 +14,23 @@ Base URL：`http://127.0.0.1:50050`
 
 - 所有接口**同步**返回，不需要轮询任务状态
 - `tabId` 省略时使用**当前活动标签页**（例外：传了 `page` 或 `uuid` 的查询不受此限，见 network）
-- 结果统一为 `{"ok": bool, "data": any, "error": string}`
+- 结果统一为 `{"ok": bool, "data": any, "error": string}`（业务失败也是这个结构，看 `ok`/`error`；只有 400/405 的入参错误是纯文本，见下面「错误码」）
 - 页面里的定位靠 `ref`，不靠 CSS 选择器：先 `snapshot` 拿 ref，再 `click` / `input`
 - `ref` 只在本次快照内有效，再次 `snapshot` 后旧 ref 全部失效
 
 ## 错误码
 
-| HTTP | body 里的 error | 说明 |
+| HTTP | body | 说明 |
 |---|---|---|
-| 200 | 非空 | 指令执行失败（元素找不到、页面报错）：`ok:false`，原因在 `error` |
-| 400 | `url required` / `code required` / `tabId required` 等 | 必填参数没给 |
-| 401 | `未登录或凭证已失效` | token 没带或填错 |
-| 503 | `extension_offline` | 扩展没连上（先查 `/api/browser/status`） |
-| 504 | `command timeout` / 其它 | 后端等指令超时（页面卡住、选择器对不上） |
-| 404 | `not found` | 路径不存在（`/api/*` 统一回 JSON 404） |
+| 200 | `{"ok":false,"error":"..."}` | 指令执行失败（元素找不到、页面报错）—— 响应成功但 `ok:false` |
+| 400 | **纯文本**：`url required` / `code required` / `tabId required` / `ref required` / `selector required` / `ref or selector required` / `url 或 selector 至少给一个` / `invalid json` | 参数没给或 JSON 解析不了。⚠️ 这几个走的是 `http.Error`，**不是 JSON**，别去 `json.Unmarshal` |
+| 400 | `{"ok":false,"error":"invalid id"}` | `DELETE /api/browser/network/records/{id}` 的 id 不是正整数（这个是 JSON） |
+| 401 | `{"ok":false,"error":"未登录或凭证已失效"}` | token 没带或填错 |
+| 404 | `{"ok":false,"error":"not found"}` | 路径不存在（`/api/*` 统一回 JSON 404） |
+| 405 | **纯文本** `method not allowed` | HTTP 方法不对（同样不是 JSON） |
+| 500 | `{"ok":false,"error":"delete failed"}` | 删网络记录失败 |
+| 503 | `{"ok":false,"error":"extension_offline"}` | 扩展没连上（先查 `/api/browser/status`） |
+| 504 | `{"ok":false,"error":"command timeout"}` 或其它 | 后端等指令超时（页面卡住、选择器对不上） |
 
 ## 鉴权
 

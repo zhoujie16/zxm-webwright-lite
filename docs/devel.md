@@ -83,7 +83,7 @@ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ..
 | 东西 | 位置 |
 |---|---|
 | SQLite | `config.json` 的 `dbPath`（默认 `data/webwright.db`） |
-| 扩展设置 | `chrome.storage.local`：`zxm_server_url` / `zxm_server_token` / `zxm_client_name` / `zxm_net_enabled` / `zxm_eruda_enabled` |
+| 扩展设置 | `chrome.storage.local`：`zxm_server_url` / `zxm_server_token` / `zxm_client_name` / `zxm_net_enabled` / `zxm_eruda_enabled`（另有旧版遗留的 `zxm_server_port`，读不到新键时兜底） |
 | 日志 | stdout |
 
 删掉 `data/` 目录 = 清空历史记录（扩展设置不受影响）。
@@ -91,6 +91,6 @@ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ..
 ## 约定（想长期维护的话）
 
 - 一个接口一页文档：`docs/api/browser/<接口>.md`，并在 `docs/api/README.md` 的索引表里登记
-- 错误一律走 `{"ok":false,"error":"..."}`；HTTP 码只用 200 / 400 / 401 / 503 / 504
+- 业务错误走 `{"ok":false,"error":"..."}`；入参错误（400）与方法错误（405）用的是 `http.Error` 纯文本，别混用别的形态
 - 扩展示例里的时间戳统一 13 位毫秒
 - `server/` 单个 Go 文件不超过 500 行

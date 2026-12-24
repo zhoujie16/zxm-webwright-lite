@@ -49,7 +49,7 @@
 - 返回值会做 JSON 安全化：`undefined` 回成 `{"value": null, "type": "undefined"}`；函数、DOM 节点、循环引用等不可序列化的值退化成字符串
 - **Vue 系站点要拆 ref**：拿到的可能是水合后的响应式 store，里面的数组字段是 ref 对象（带 `__v_isRef` / `_rawValue`），直接 `JSON.stringify` 只会序列化出 ref 壳子。取值前先拆：`const un=v=>(v&&v.__v_isRef)?v.value:v;`
 - 页面 CSP 不允许 `unsafe-eval` 时 `new Function` 会失败，返回 `{"ok": false, "error": "eval failed: ..."}`
-- 返回值体积受 WebSocket 通道上限约束（约 10 MB），大对象需要自己在 `code` 里裁字段
+- 返回值没有硬性上限（后端 WebSocket 不设限），但一次回几十 MB 会很慢、也吃内存 —— 大对象自己在 `code` 里裁（`.slice(0, 2000)` 之类）
 - 这个接口等价于**以当前登录身份在该页面执行任意 JS**（能读 `localStorage`、能带 Cookie 发请求），只在本机 `127.0.0.1` 暴露，不要对外网开放
 
 ---

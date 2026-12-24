@@ -16,7 +16,7 @@ POST /api/browser/js
 要点：
 
 - `code` 是 **async 函数体**，要拿结果必须自己写 `return`（忘了会静默得到 `{"value":null,"type":"undefined"}`）
-- 大对象自己在 `code` 里裁字段，整包可能几 MB，通道上限约 10 MB
+- 大对象自己在 `code` 里裁字段（整包可能几 MB；后端不设上限，但越大越慢）
 - Vue 系站点里字段可能是 ref 对象（带 `__v_isRef`），先拆：`const un=v=>(v&&v.__v_isRef)?v.value:v;`
 
 ---

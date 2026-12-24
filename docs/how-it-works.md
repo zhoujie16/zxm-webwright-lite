@@ -69,7 +69,7 @@
 - `reqHeaders` **只有页面 JS 显式 set 的那些**（Fetch 用 `headers` 参数、XHR 用 `setRequestHeader`）；Cookie、User-Agent 这类浏览器自动加的一律拿不到
 - `reqHeaders` / `resHeaders` 的**键统一小写**
 - `resBody` 只对文本类 content-type 读（`json | text | javascript | xml | x-www-form-urlencoded`），其它写 `[skipped: <type>]`
-- XHR 的 `responseType` 不是 text/json 时写 `[<type> response, skipped]`；跨域 opaque 响应读不到 body（空串）
+- XHR 的 `responseType` 不是 text/json 时写 `[<type> response, skipped]`；跨域 opaque 响应拿不到 content-type，`resBody` 为 `[skipped: unknown content-type]`、`status` 为 0
 - **响应体不截断**（列表接口常见几百 KB），列表查询可加 `withBody=0` 只拿大小
 
 ## 数据库
@@ -130,7 +130,7 @@ CREATE INDEX IF NOT EXISTS idx_network_page_seq  ON browser_network_records(page
 | 读**跨域** iframe | ❌ | content script 只注入顶层框架（`all_frames: false`） |
 | canvas / video / 地图上按坐标操作 | ❌ | 没有坐标接口，只能按 DOM 元素 ref |
 | 页面 JS 里的变量 | ⚠️ | 只能通过 `js` 在页面内取 |
-| 单个返回值很大 | ⚠️ | WebSocket 通道约 10 MB 上限，自己在 `code` 里裁字段 |
+| 单个返回值很大 | ⚠️ | 服务端不设上限，但几十 MB 一次回会很慢也吃内存，自己在 `code` 里裁字段 |
 
 其他：
 

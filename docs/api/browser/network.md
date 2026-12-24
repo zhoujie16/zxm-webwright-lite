@@ -71,7 +71,7 @@ GET /api/browser/network?uuid=b2b2c0f4-6d4e-4d1e-9e6a-0b1c2d3e4f5a
 - 记录顺序按 `startAt` 升序、同时间按页面内 `seq`、再按入库 `id` 排序，即页面发起请求的顺序
 - 只记录 `fetch` 与 XHR，**不含** `img`、`script`、`css` 等资源加载
 - 请求头只包含页面 JS 显式设置的那些，浏览器自动附加的 `Cookie`、`User-Agent` 等拿不到；`reqHeaders` 与 `resHeaders` 的**键统一小写**
-- 跨域的不透明响应（`opaque`）读不到响应体，`resBody` 为空
+- 跨域的不透明响应（`opaque`）读不到响应体：`status` 为 0、`resHeaders` 空、`resBody` 写成 `[skipped: unknown content-type]`（拿不到 content-type 就走跳过分支）
 - 记录是**异步上报**的：请求完成后还要经过页面到扩展、扩展到后端两跳，查询时可能比请求完成晚几十到几百毫秒；需要立刻拿结果的话隔 300~500ms 重查一次即可
 - 上传失败会在扩展侧等 10 秒重试，最多 3 次；只有重试仍失败才会缺记录
 - 页面刷新前的旧记录仍保留在库中；扩展重载后**必须刷新页面**才会重新安装 hook
@@ -80,17 +80,18 @@ GET /api/browser/network?uuid=b2b2c0f4-6d4e-4d1e-9e6a-0b1c2d3e4f5a
 
 默认返回整条 HTTP 响应体（`resBody`）。请求体里带上 `pick` 就切到投影模式：后端解析库里的响应体、只返回指定字段，避免大报文再传到调用方。
 
+⚠️ `pick` 是「字段 → 路径」的映射，**只能放 JSON 请求体（POST）**，查询串表达不了；只给 `path` 不给 `pick` 不会进投影模式（退回普通列表）。投影模式下 `page` / `pageSize` 无效（扫全部匹配记录，输出条数由 `limit` 限）。
+
 ```json
 {
-  "page": 1,
-  "pageSize": 50,
   "filter": "api/list",
   "path":   "data.items",
   "pick": {
     "id": "id",
     "name": "user.name",
     "firstTag": "tags[0]"
-  }
+  },
+  "limit": 200
 }
 ```
 

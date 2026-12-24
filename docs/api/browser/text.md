@@ -19,6 +19,7 @@ GET /api/browser/text?tabId=2010668005&selector=.message-list&format=html
 
 - `format` 传其他值按 `text` 处理
 - 选择器不存在 → `{"ok":false,"error":"selector not found: .xxx"}`
+- `format=text` 会做归一化：`[ \t]+` 收成单个空格、3 个以上连续换行压成 2 个、首尾 trim；`format=html` 是原样 `innerHTML`，不做归一化
 
 ---
 

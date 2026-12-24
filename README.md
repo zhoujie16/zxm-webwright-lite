@@ -157,13 +157,16 @@ curl -s -H "X-Auth-Token: $T" \
 curl -s -H "X-Auth-Token: $T" \
   "http://127.0.0.1:50050/api/browser/network?page=1&since=$(($(date +%s)*1000))"
 
-# 拿某一类的响应体（按 path 取 json 字段）
-curl -s -H "X-Auth-Token: $T" \
-  'http://127.0.0.1:50050/api/browser/network?page=1&filter=api/list&path=data.items'
+# 只取响应体里几个字段（投影模式：pick 必须放 JSON 请求体，POST）
+curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
+  -X POST http://127.0.0.1:50050/api/browser/network \
+  -d '{"filter":"api/list","path":"data.items","pick":{"id":"id","name":"user.name"}}'
 ```
 
 常用参数：`filter`（URL 子串）、`method`、`status`、`client`、`pageId`、`since`/`from`/`to`（毫秒）、
-`uuid`（单条详情）、`withBody=1`（带请求体/响应体）、`path`（对 JSON 响应体取字段）、`pick`（字段投影）。
+`uuid`（单条详情）、`withBody=1`（带请求体/响应体）。
+投影模式：`path`（从响应体哪一层切开）+ `pick`（输出字段 → 路径表达式），**两个都要放 JSON 请求体里用 POST**，
+只给 `path` 不起作用（会退回普通列表）。细节见 `docs/api/browser/network.md`。
 
 ⚠️ 一个坑：**不带 `tabId` 又不带 `page`/`uuid` 时**，服务端会去问扩展「当前活动标签页是哪个」——
 扩展没连就会返回 503 `extension_offline`。查库时带上 `page=1` 或 `uuid=...` 就绕开了。
