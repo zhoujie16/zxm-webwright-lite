@@ -16,7 +16,7 @@ webwright-lite-darwin-arm64      苹果芯片 Mac（M1/M2/M3/M4）用
 webwright-lite-darwin-amd64      Intel 芯片 Mac 用
 start.command                      双击启动（等价于下面第 1 步，会自动挑对架构）
 extension/                       Chrome 扩展（既是装的那个，也是它的源码）
-skill/webwright-browser-ops/     给 AI 助手用的操作手册：SKILL.md + scripts/wl.sh（现成命令）
+skill/webwright-browser-ops/     给 AI 助手用的操作手册：SKILL.md + scripts/wl.py（现成命令）
                                  + references/（接口文档与原理，随 skill 自带）
 docs/api/                        逐接口文档：参数表 / 默认值 / 返回结构 / 报错 + 5 篇典型流程
 docs/how-it-works.md             原理：指令通道、三档注入、网络 hook 链路、数据库表、已知限制
@@ -203,8 +203,7 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 
 ```
 SKILL.md              操作手册：什么时候走这套接口、先调什么后调什么、ref 怎么用、边界、排障
-scripts/wl.py         现成命令（主用，python3 标准库）：status / text / snapshot / click / input / js / network …
-scripts/wl.sh         同一批命令的 curl 版（没装 python3 时用，参数少几个）
+scripts/wl.py         现成命令（python3 标准库）：status / text / snapshot / click / input / js / network …
 references/api/       接口文档全量带在路上（一个接口一页 + 5 篇流程），复制 skill 目录也不会断
 references/how-it-works.md  原理/数据库/限制     references/devel.md  改代码/重编译
 ```

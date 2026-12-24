@@ -44,10 +44,8 @@ python3 scripts/wl.py network --filter api/list --page 1 --pageSize 20
 python3 scripts/wl.py network --filter api/list --path data.items --pick 'id=id,title=title'   # 投影
 ```
 
-`python3 scripts/wl.py -h` 有全部子命令与参数。
-**没有 python3 的机器**（没装 Xcode Command Line Tools，`python3 -V` 会弹安装提示）就用 `scripts/wl.sh`：
-同一批命令的 curl 版，少几个参数（没有 `pick` 投影 / `allFrames`）。
-下面写的 curl 是原始调用，脚本没覆盖的再手写。
+`python3 scripts/wl.py -h` 有全部子命令与参数（需要 python3：Mac 上装过 Xcode Command Line Tools 就有，
+没有的话 `xcode-select --install`）。下面写的 curl 是原始调用，脚本没覆盖的再手写。
 
 ### 第一动作永远是 status
 
