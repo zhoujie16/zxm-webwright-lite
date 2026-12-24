@@ -13,7 +13,7 @@ Base URL：`http://127.0.0.1:50050`
 ## 调用约定
 
 - 所有接口**同步**返回，不需要轮询任务状态
-- `tabId` 省略时使用**当前活动标签页**（例外：传了 `page` 或 `uuid` 的查询不受此限，见 network）
+- `tabId` 省略时使用**当前活动标签页**（例外：传了 `page`、`uuid` 或 `pick` 的查询不受此限，见 network）
 - 结果统一为 `{"ok": bool, "data": any, "error": string}`（业务失败也是这个结构，看 `ok`/`error`；只有 400/405 的入参错误是纯文本，见下面「错误码」）
 - 页面里的定位靠 `ref`，不靠 CSS 选择器：先 `snapshot` 拿 ref，再 `click` / `input`
 - `ref` 只在本次快照内有效，再次 `snapshot` 后旧 ref 全部失效

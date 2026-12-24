@@ -251,8 +251,8 @@ func BrowserNetwork(st *store.Store, hub *agent.Hub) http.HandlerFunc {
 		}
 
 		// tabId 省略时沿用旧语义：取当前活动标签页；
-		// 后台分页列表（page>0）与按 uuid 查详情不依赖活动标签页，tabId=0 表示不限
-		if req.TabID == 0 && hub != nil && req.Page == 0 && req.UUID == "" {
+		// 后台分页列表（page>0）、按 uuid 查详情、pick 投影模式都不依赖活动标签页，tabId=0 表示不限
+		if req.TabID == 0 && hub != nil && req.Page == 0 && req.UUID == "" && len(req.Pick) == 0 {
 			tabID, err := activeTabID(r.Context(), hub)
 			if err != nil {
 				writeDispatchError(w, "network", err)

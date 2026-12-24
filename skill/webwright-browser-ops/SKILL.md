@@ -30,20 +30,24 @@ X-Auth-Token: f669adb06ee99ff81ec242369d747abd1ee427b7345df5ec99de63cc3da38a73
 
 统一返回 `{"ok":true,"data":...,"error":""}`。`tabId` 不传 = 当前活动标签页。
 
-### 现成命令：`scripts/wl.sh`（就在本 skill 目录里，只依赖 curl）
+### 现成命令：`scripts/wl.py`（主用；python3 标准库，无第三方依赖）
 
 ```bash
-export WL_TOKEN=<token>          # 或 echo <token> > ~/.webwright-lite-token
-scripts/wl.sh status
-scripts/wl.sh text --selector .detail          # 读区块文本（--format html 拿 innerHTML）
-scripts/wl.sh snapshot                         # 元素快照 → 拿 ref
-scripts/wl.sh click --ref e12
-scripts/wl.sh input --ref e5 --text hello --submit
-scripts/wl.sh js --code 'return document.title'
-scripts/wl.sh network --filter api/list --page 1 --pageSize 20
+export WL_TOKEN=<token>        # 或 echo <token> > ~/.webwright-lite-token
+python3 scripts/wl.py status
+python3 scripts/wl.py text --selector .detail    # --format html 拿 innerHTML
+python3 scripts/wl.py snapshot                   # 元素快照 → 拿 ref
+python3 scripts/wl.py click --ref e12
+python3 scripts/wl.py input --ref e5 --text hello --submit
+python3 scripts/wl.py js --code 'return document.title'
+python3 scripts/wl.py network --filter api/list --page 1 --pageSize 20
+python3 scripts/wl.py network --filter api/list --path data.items --pick 'id=id,title=title'   # 投影
 ```
 
-`scripts/wl.sh help` 有全部子命令。下面写的 curl 是等价的原始调用 —— 脚本没覆盖的参数（`pick` 投影、`allFrames` 等）就自己用 curl / POST 发。
+`python3 scripts/wl.py -h` 有全部子命令与参数。
+**没有 python3 的机器**（没装 Xcode Command Line Tools，`python3 -V` 会弹安装提示）就用 `scripts/wl.sh`：
+同一批命令的 curl 版，少几个参数（没有 `pick` 投影 / `allFrames`）。
+下面写的 curl 是原始调用，脚本没覆盖的再手写。
 
 ### 第一动作永远是 status
 
@@ -131,7 +135,7 @@ curl -s -H "X-Auth-Token: $T" 'http://127.0.0.1:50050/api/browser/network?uuid=<
 参数：`filter`（URL 子串）/ `method` / `status` / `client` / `tabId` / `pageId` / `since` `from` `to`（13 位毫秒）/
 `page`+`pageSize`（上限 200）/ `uuid` / `withBody=0`（列表只要大小不要 body）/ `path`（对 JSON 响应体取字段）/ `pick`（字段投影）。
 
-**一个坑**：不带 `tabId` 又没带 `page` / `uuid` 时，服务端会去问扩展「当前活动标签页是哪个」→ 扩展离线就 503。
+**一个坑**：不带 `tabId` 又没带 `page` / `uuid` / `pick` 时，服务端会去问扩展「当前活动标签页是哪个」→ 扩展离线就 503。
 查库时带上 `page=1`（或 `uuid=`）就绕开。
 
 记录里有：`url` `method` `status` `durationMs` `startAt` `pageUrl` `tabId` `pageId` `seq`

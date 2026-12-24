@@ -182,8 +182,8 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 投影模式：`path`（从响应体哪一层切开）+ `pick`（输出字段 → 路径表达式），**两个都要放 JSON 请求体里用 POST**，
 只给 `path` 不起作用（会退回普通列表）。细节见 `docs/api/browser/network.md`。
 
-⚠️ 一个坑：**不带 `tabId` 又不带 `page`/`uuid` 时**，服务端会去问扩展「当前活动标签页是哪个」——
-扩展没连就会返回 503 `extension_offline`。查库时带上 `page=1` 或 `uuid=...` 就绕开了。
+⚠️ 一个坑：**不带 `tabId` 又不带 `page`/`uuid`/`pick` 时**，服务端会去问扩展「当前活动标签页是哪个」——
+扩展没连就会返回 503 `extension_offline`。查库时带上 `page=1`、`uuid=...` 或投影的 `pick` 就绕开了。
 
 用 js 接口读页面自带的 SSR 状态（比抓接口更稳）：
 
@@ -203,7 +203,8 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 
 ```
 SKILL.md              操作手册：什么时候走这套接口、先调什么后调什么、ref 怎么用、边界、排障
-scripts/wl.sh         现成命令（只依赖 curl）：status / text / snapshot / click / input / js / network ...
+scripts/wl.py         现成命令（主用，python3 标准库）：status / text / snapshot / click / input / js / network …
+scripts/wl.sh         同一批命令的 curl 版（没装 python3 时用，参数少几个）
 references/api/       接口文档全量带在路上（一个接口一页 + 5 篇流程），复制 skill 目录也不会断
 references/how-it-works.md  原理/数据库/限制     references/devel.md  改代码/重编译
 ```
