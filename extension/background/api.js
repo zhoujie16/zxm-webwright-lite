@@ -85,6 +85,7 @@ export function registerMessageHandlers() {
       case 'zxm-net-record':
         uploadNetworkRecord(message.record || {}, sender);
         return undefined;
+      default:
         return undefined;
     }
   });

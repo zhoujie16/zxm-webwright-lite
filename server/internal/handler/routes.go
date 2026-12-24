@@ -1,4 +1,4 @@
-// 路由注册（探针版）：只挂通用浏览器操作 + 网络记录
+// 路由注册：全部接口都在这里挂（加接口改这个文件）
 package handler
 
 import (
@@ -9,6 +9,13 @@ import (
 	"webwright/server/internal/store"
 )
 
+// helpText 浏览器打开根路径时给的说明（未登录会被 302 到 /login，两个路径挂同一段）
+const helpText = `webwright-lite 正在运行。
+
+接口文档在 docs/api/README.md（一个接口一页）。
+先看扩展连没连：GET /api/browser/status（要带请求头 X-Auth-Token，见 README）。
+`
+
 func Register(mux *http.ServeMux, st *store.Store, hub *agent.Hub, auth *Auth) {
 	mux.HandleFunc("/api/auth/login", auth.Login())
 	mux.HandleFunc("/api/auth/logout", auth.Logout())
@@ -17,6 +24,7 @@ func Register(mux *http.ServeMux, st *store.Store, hub *agent.Hub, auth *Auth) {
 		httpx.AllowCORS(w)
 		w.Write([]byte("ok"))
 	})
+	// 扩展连进来的指令通道（WebSocket）
 	mux.HandleFunc("/api/agent", AgentWS(hub))
 	mux.HandleFunc("/api/browser/status", BrowserStatus(hub))
 	mux.HandleFunc("/api/browser/tabs", BrowserTabs(hub))
@@ -34,4 +42,21 @@ func Register(mux *http.ServeMux, st *store.Store, hub *agent.Hub, auth *Auth) {
 	mux.HandleFunc("/api/browser/network", BrowserNetwork(st, hub))
 	mux.HandleFunc("/api/browser/network/records", BrowserNetworkUpload(st))
 	mux.HandleFunc("/api/browser/network/records/{id}", BrowserNetworkRecordDelete(st))
+
+	// 没匹配到的 /api 路径统一回 JSON 404，而不是 Go 默认的纯文本 404
+	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
+		httpx.AllowCORS(w)
+		if httpx.HandleOptions(w, r) {
+			return
+		}
+		httpx.WriteJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": "not found"})
+	})
+
+	// 根路径（以及未登录被 302 到的 /login）给一段说明文字
+	help := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Write([]byte(helpText))
+	}
+	mux.HandleFunc("/", help)
+	mux.HandleFunc("/login", help)
 }

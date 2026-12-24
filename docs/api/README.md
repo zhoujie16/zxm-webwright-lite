@@ -27,6 +27,7 @@ Base URL：`http://127.0.0.1:50050`
 | 401 | `未登录或凭证已失效` | token 没带或填错 |
 | 503 | `extension_offline` | 扩展没连上（先查 `/api/browser/status`） |
 | 504 | `command timeout` / 其它 | 后端等指令超时（页面卡住、选择器对不上） |
+| 404 | `not found` | 路径不存在（`/api/*` 统一回 JSON 404） |
 
 ## 鉴权
 
@@ -67,6 +68,7 @@ POST /api/auth/login
 | 取页面图片（base64） | POST | `/api/browser/image` | [browser/image.md](browser/image.md) |
 | 查询网络请求记录 | GET | `/api/browser/network` | [browser/network.md](browser/network.md) |
 | 上报 / 删除网络记录 | POST、DELETE | `/api/browser/network/records`、`/{id}` | [browser/network-records.md](browser/network-records.md) |
+| 健康检查 / 登录 / 扩展通道 | GET、POST | `/healthz`、`/api/auth/*`、`/api/agent` | [system.md](system.md) |
 
 ## 典型流程
 

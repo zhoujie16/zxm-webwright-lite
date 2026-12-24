@@ -179,7 +179,7 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 	}()
 
 	for {
-		// 扩展每 20s 发一次 ping，超过 90s 无消息视为掉线
+		// 扩展每 5s 发一次 ping，超过 90s 无消息视为掉线
 		conn.SetReadDeadline(time.Now().Add(90 * time.Second))
 		_, data, err := conn.ReadMessage()
 		if err != nil {
