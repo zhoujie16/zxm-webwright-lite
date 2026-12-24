@@ -14,7 +14,7 @@ import (
 const helpText = `webwright-lite 正在运行。
 
 看抓到的网络请求：http://127.0.0.1:50050/ui （页面里填 token，见 README）
-接口文档在 docs/api/README.md（一个接口一页）。
+接口文档在 skill/webwright-browser-ops/references/api/README.md（一个接口一页）。
 先看扩展连没连：GET /api/browser/status（要带请求头 X-Auth-Token，见 README）。
 `
 

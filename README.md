@@ -16,11 +16,12 @@ webwright-lite-darwin-arm64      苹果芯片 Mac（M1/M2/M3/M4）用
 webwright-lite-darwin-amd64      Intel 芯片 Mac 用
 start.command                      双击启动（等价于下面第 1 步，会自动挑对架构）
 extension/                       Chrome 扩展（既是装的那个，也是它的源码）
-skill/webwright-browser-ops/     给 AI 助手用的操作手册：SKILL.md + scripts/wl.py（现成命令）
-                                 + references/（接口文档与原理，随 skill 自带）
-docs/api/                        逐接口文档：参数表 / 默认值 / 返回结构 / 报错 + 5 篇典型流程
-docs/how-it-works.md             原理：指令通道、三档注入、网络 hook 链路、数据库表、已知限制
-docs/devel.md                    改代码 / 重新编译 / 加一个指令要改哪四处 / 调试
+skill/webwright-browser-ops/     给 AI 助手用的操作手册 + **全部文档**（文档只在这儿，没有第二份）
+    SKILL.md                     操作手册：流程 / ref / 边界 / 排障
+    scripts/wl.py                现成命令（python3 标准库）
+    references/api/              接口文档：参数表 / 默认值 / 返回结构 / 报错 + 5 篇典型流程
+    references/how-it-works.md   原理：指令通道、三档注入、网络 hook 链路、数据库表、已知限制
+    references/devel.md          改代码 / 重新编译 / 加一个指令要改哪四处 / 调试
 server/                          Go 后端源码（含 go.mod / go.sum）
 scripts/build.sh                 一键重编译 + 重新打包
 README.md                        本文件
@@ -117,7 +118,7 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 
 ## 接口速查
 
-> 每个接口的**完整参数表、默认值 / 取值范围、返回结构、报错**在 [`docs/api/`](docs/api/README.md)（一个接口一页，
+> 每个接口的**完整参数表、默认值 / 取值范围、返回结构、报错**在 [`references/api/`](skill/webwright-browser-ops/references/api/README.md)（一个接口一页，
 > 包里带着，另有 5 篇典型流程）。下面这张表只是概览 —— 写代码前翻对应的那页。
 
 所有接口带请求头 `X-Auth-Token: <token>`（或 `Authorization: Bearer <token>`）。
@@ -141,7 +142,7 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 | POST | `/api/browser/image` | 取页面图片，回 base64（不落盘）`{"selector":"img.cover"}` |
 | GET | `/api/browser/network` | **查抓到的请求**（见下） |
 
-**容易猜错的参数默认值**（完整参数表见 `docs/api/`）：
+**容易猜错的参数默认值**（完整参数表见 `skill/.../references/api/`）：
 
 | 接口 | 参数 | 默认 / 范围 |
 |---|---|---|
@@ -180,7 +181,7 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 常用参数：`filter`（URL 子串）、`method`、`status`、`client`、`pageId`、`since`/`from`/`to`（毫秒）、
 `uuid`（单条详情）、`withBody=1`（带请求体/响应体）。
 投影模式：`path`（从响应体哪一层切开）+ `pick`（输出字段 → 路径表达式），**两个都要放 JSON 请求体里用 POST**，
-只给 `path` 不起作用（会退回普通列表）。细节见 `docs/api/browser/network.md`。
+只给 `path` 不起作用（会退回普通列表）。细节见 `skill/webwright-browser-ops/references/api/browser/network.md`。
 
 ⚠️ 一个坑：**不带 `tabId` 又不带 `page`/`uuid`/`pick` 时**，服务端会去问扩展「当前活动标签页是哪个」——
 扩展没连就会返回 503 `extension_offline`。查库时带上 `page=1`、`uuid=...` 或投影的 `pick` 就绕开了。

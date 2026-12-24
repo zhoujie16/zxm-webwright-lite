@@ -93,7 +93,7 @@ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ..
 
 ## 约定（想长期维护的话）
 
-- 一个接口一页文档：`docs/api/browser/<接口>.md`，并在 `docs/api/README.md` 的索引表里登记（`skill/webwright-browser-ops/references/api/` 是它的副本，由 `scripts/build.sh` 同步，别手改）
+- 一个接口一页文档：`references/api/browser/<接口>.md`，并在 `references/api/README.md` 的索引表里登记
 - 业务错误走 `{"ok":false,"error":"..."}`；入参错误（400）与方法错误（405）用的是 `http.Error` 纯文本，别混用别的形态
 - 扩展示例里的时间戳统一 13 位毫秒
 - `server/` 单个 Go 文件不超过 500 行
