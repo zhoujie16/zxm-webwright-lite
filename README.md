@@ -17,6 +17,7 @@ webwright-lite-darwin-amd64      Intel 芯片 Mac 用
 start.command                      双击启动（等价于下面第 1 步，会自动挑对架构）
 extension/                       Chrome 扩展，安装时选这个目录
 skill/webwright-browser-ops/     给 AI 助手用的操作手册（怎么用这些接口干活）
+docs/api/                        逐接口文档：参数表 / 默认值 / 返回结构 / 报错 + 5 篇典型流程
 README.md                        本文件
 ```
 
@@ -92,6 +93,9 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 
 ## 接口速查
 
+> 每个接口的**完整参数表、默认值 / 取值范围、返回结构、报错**在 [`docs/api/`](docs/api/README.md)（一个接口一页，
+> 包里带着，另有 5 篇典型流程）。下面这张表只是概览 —— 写代码前翻对应的那页。
+
 所有接口带请求头 `X-Auth-Token: <token>`（或 `Authorization: Bearer <token>`）。
 统一返回 `{"ok":true,"data":...,"error":""}`。
 `tabId` 不传 = 当前活动标签页。
@@ -112,6 +116,18 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 | POST | `/api/browser/js` | 在页面主世界执行 JS（可 `await`、可 `return`）`{"code":"return document.title"}` |
 | POST | `/api/browser/image` | 取页面图片，回 base64（不落盘）`{"selector":"img.cover"}` |
 | GET | `/api/browser/network` | **查抓到的请求**（见下） |
+
+**容易猜错的参数默认值**（完整参数表见 `docs/api/`）：
+
+| 接口 | 参数 | 默认 / 范围 |
+|---|---|---|
+| `js` | `timeoutMs` / `allFrames` | 默认 10000，100~900000（服务端再多等 5s）/ 默认 false |
+| `scroll` | `times` / `dy` / `intervalMs` | 1~20 默认 1 / 省略=视口 90% / 0~5000 默认 400 |
+| `image` | `maxBytes` / `timeoutMs` | 默认 5MB、上限 8MB / 1000~60000 默认 15000；`url` 与 `selector` 二选一，`url` 优先 |
+| `wait` | `timeout` | 默认 3000 |
+| `bookmarks` | `limit` | 默认 100，上限 1000 |
+| `network` | `pageSize` | 默认 50，上限 200 |
+| `snapshot` | — | 返回 `data.url/title/text/elements[]`，元素字段 `ref/tag/type/text/href/disabled` |
 
 ## 抓页面请求怎么用
 

@@ -58,6 +58,9 @@ curl -s -H "X-Auth-Token: $T" 'http://127.0.0.1:50050/api/browser/text'    # 当
 
 ## 接口速查
 
+**调用前先看参数页**：每个接口的完整参数表、默认值 / 取值范围、返回结构在 `docs/api/<接口>.md`
+（索引 `docs/api/README.md`）。最常用的是 `docs/api/browser/js.md`、`scroll.md`、`image.md`、`network.md`。
+
 | 方法 | 路径 | 干什么 |
 |---|---|---|
 | GET | `/api/browser/status` | 扩展是否在线、有哪些 client |
