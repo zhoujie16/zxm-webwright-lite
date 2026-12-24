@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "浏览器工具 Webwright",
+  "version": "0.1.0",
+  "description": "把浏览器的读写能力暴露成 HTTP 接口：页面快照、点击输入、批量采集、网络请求记录，站点能力由适配器扩展",
+  "permissions": [
+    "storage",
+    "tabs",
+    "alarms",
+    "bookmarks",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*",
+    "http://localhost/*",
+    "ws://127.0.0.1/*",
+    "wss://*/*"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "浏览器工具"
+  },
+  "background": {
+    "service_worker": "background/index.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content/ns.js",
+        "content/agent/dom.js",
+        "content/agent/snapshot.js",
+        "content/agent/actions.js",
+        "content/agent/wait.js",
+        "content/agent/index.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

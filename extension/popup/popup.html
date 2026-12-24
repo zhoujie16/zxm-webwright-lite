@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- 扩展弹窗：显示本机服务与脚本注入状态，并提供 Eruda 调试面板开关 -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        width: 220px;
+        margin: 0;
+        padding: 12px 14px;
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 13px;
+        color: #1f2937;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 14px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 1px dashed #eef1f6;
+      }
+      .row:last-of-type {
+        border-bottom: none;
+      }
+      .label {
+        font-size: 12px;
+        color: #6b7280;
+      }
+      .value {
+        font-size: 12px;
+        color: #9aa3b2;
+      }
+      .value.on {
+        color: #1a7f4b;
+      }
+      .value.warn {
+        color: #9a6b00;
+      }
+      /* 开关：纯 CSS，不引入第三方组件库 */
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 32px;
+        height: 18px;
+        flex: none;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .switch .track {
+        position: absolute;
+        inset: 0;
+        border-radius: 9px;
+        background: #d4dae4;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .switch .track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s;
+      }
+      .switch input:checked + .track {
+        background: #2f6ef0;
+      }
+      .switch input:checked + .track::after {
+        transform: translateX(14px);
+      }
+      /* 端口输入：只允许数字，必填 */
+      .port-box {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .port-box input {
+        width: 62px;
+        padding: 3px 6px;
+        border: 1px solid #d4dae4;
+        border-radius: 6px;
+        font-size: 12px;
+        text-align: center;
+      }
+      .port-box input:focus {
+        outline: none;
+        border-color: #2f6ef0;
+      }
+      .port-box button {
+        padding: 3px 8px;
+        border: 1px solid #d4dae4;
+        border-radius: 6px;
+        background: #f7f9fc;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .port-box button:active {
+        background: #eef2f8;
+      }
+      .hint {
+        margin-top: 8px;
+        font-size: 11px;
+        color: #9aa3b2;
+      }
+      .meta {
+        margin-top: 4px;
+        font-size: 11px;
+        color: #b0b8c7;
+        word-break: break-all;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>浏览器工具</h1>
+    <div class="row">
+      <span class="label">服务地址</span>
+      <span class="port-box">
+        <input id="server-url" type="text" placeholder="http://127.0.0.1:50050" />
+        <button id="save-url" type="button">保存</button>
+      </span>
+    </div>
+    <div class="row">
+      <span class="label">客户端名</span>
+      <span class="port-box">
+        <input id="client-name" type="text" placeholder="local" />
+        <button id="save-client" type="button">保存</button>
+      </span>
+    </div>
+    <div class="row">
+      <span class="label">接口 token</span>
+      <span class="port-box">
+        <input id="token" type="text" placeholder="开了鉴权才填" />
+        <button id="save-token" type="button">保存</button>
+      </span>
+    </div>
+    <div class="row"><span class="label">本机服务</span><span class="value" id="service">检查中…</span></div>
+    <div class="row"><span class="label">当前页面</span><span class="value" id="page">检查中…</span></div>
+    <div class="row">
+      <span class="label">调试面板</span>
+      <label class="switch">
+        <input type="checkbox" id="eruda" />
+        <span class="track"></span>
+      </label>
+    </div>
+    <div class="row">
+      <span class="label">网络记录</span>
+      <label class="switch">
+        <input type="checkbox" id="net" />
+        <span class="track"></span>
+      </label>
+    </div>
+    <div class="hint">端口改动立即重连；开关改动在刷新页面后生效</div>
+    <div class="meta" id="meta"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "addr": "127.0.0.1:50050",
+  "dbPath": "data/webwright.db",
+  "authUser": "friend",
+  "authPassword": "wl-bd2rcq876b"
+}

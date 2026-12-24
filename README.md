@@ -1,0 +1,217 @@
+# webwright-lite —— 把你自己的 Chrome 变成一组 HTTP 接口
+
+在你电脑上跑一个小后端（只监听 127.0.0.1），加一个 Chrome 扩展连上去。
+之后你的脚本或 AI 发 HTTP 请求，就能：读当前页面、点按钮、填表单、滚动、执行页面 JS、取图片，
+以及**抓页面发出的所有 XHR / fetch 请求**（请求头/体 + 响应头/体，落进本地 SQLite，随时查）。
+
+好处是不用开 remote debugging、不用重新登录：用的就是你日常那个 Chrome，带所有登录态。
+
+---
+
+## 包里有什么
+
+```
+config.json                      配置文件：端口、数据库、登录账号
+webwright-lite-darwin-arm64      苹果芯片 Mac（M1/M2/M3/M4）用
+webwright-lite-darwin-amd64      Intel 芯片 Mac 用
+start.command                      双击启动（等价于下面第 1 步，会自动挑对架构）
+extension/                       Chrome 扩展，安装时选这个目录
+skill/webwright-browser-ops/     给 AI 助手用的操作手册（怎么用这些接口干活）
+README.md                        本文件
+```
+
+不确定自己是哪种芯片：终端里敲 `uname -m`，出 `arm64` 用 arm64，`x86_64` 用 amd64。
+
+---
+
+## 三步装好（macOS）
+
+### 0. 解压，并去掉系统隔离标记（不做 mac 会拦）
+
+在「终端」里：
+
+```bash
+cd ~/Downloads/webwright-lite-macos      # 换成你实际解压出来的目录
+xattr -dr com.apple.quarantine .
+chmod +x webwright-lite-darwin-arm64 start.command
+```
+
+### 1. 启动后端
+
+```bash
+./webwright-lite-darwin-arm64 -config config.json
+```
+
+看到这行就是好了（**这个终端窗口别关**，关了服务就停）：
+
+```
+webwright-lite 已启动：http://127.0.0.1:50050 （db=data/webwright.db，鉴权=true）
+```
+
+自检（另开一个终端）：
+
+```bash
+curl http://127.0.0.1:50050/healthz        # 期望输出：ok
+```
+
+### 2. 装 Chrome 扩展
+
+1. Chrome 地址栏输入 `chrome://extensions/`
+2. 右上角打开「**开发者模式**」
+3. 点「**加载已解压的扩展程序**」，选包里的 `extension` 目录
+4. 点工具栏上的扩展图标（名字叫「浏览器工具」），填三格，每格填完点旁边的「保存」：
+
+   | 格子 | 填什么 |
+   |---|---|
+   | 服务地址 | `http://127.0.0.1:50050` |
+   | 接口 token | 见下（一长串） |
+   | 客户端名 | 留空（默认 `local`） |
+
+5. 弹窗里「本机服务」显示**已连接**、「当前页面 已注入 v0.1.0」就齐了
+   （装扩展之前就开着的标签页点「刷新」一下才会注入）
+
+**接口 token**（复制这一整行，不要带空格）：
+
+```
+f669adb06ee99ff81ec242369d747abd1ee427b7345df5ec99de63cc3da38a73
+```
+
+### 3. 试一下
+
+```bash
+T=f669adb06ee99ff81ec242369d747abd1ee427b7345df5ec99de63cc3da38a73
+
+curl -s -H "X-Auth-Token: $T" http://127.0.0.1:50050/api/browser/status
+# {"clients":["local"],"connected":true,"ok":true}
+
+curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
+     -X POST http://127.0.0.1:50050/api/browser/snapshot -d '{}' | head -c 500
+```
+
+---
+
+## 接口速查
+
+所有接口带请求头 `X-Auth-Token: <token>`（或 `Authorization: Bearer <token>`）。
+统一返回 `{"ok":true,"data":...,"error":""}`。
+`tabId` 不传 = 当前活动标签页。
+
+| 方法 | 路径 | 干什么 |
+|---|---|---|
+| GET | `/api/browser/status` | 扩展连上没有：`{"connected":true,"clients":["local"]}` |
+| GET | `/api/browser/tabs` | 列出所有标签页（tabId / url / title / active） |
+| GET | `/api/browser/bookmarks?query=&limit=` | 查书签 |
+| POST | `/api/browser/open` | 开一个新标签页 `{"url":"https://..."}`，返回 tabId |
+| POST | `/api/browser/close` | 关标签页 `{"tabId":123}` |
+| POST | `/api/browser/snapshot` | 页面元素快照，每个元素带 `ref`（点击/输入要靠它） |
+| GET | `/api/browser/text?tabId=&selector=&format=` | 读文本（`format=html` 拿 innerHTML） |
+| POST | `/api/browser/click` | `{"ref":"e23"}` 或 `{"selector":"..."}` |
+| POST | `/api/browser/input` | `{"ref":"e5","text":"hello","submit":false}` |
+| POST | `/api/browser/wait` | 等元素出现 `{"selector":"...","timeout":5000}` |
+| POST | `/api/browser/scroll` | 滚动（触发懒加载/分页）`{"dy":800,"times":3}` |
+| POST | `/api/browser/js` | 在页面主世界执行 JS（可 `await`、可 `return`）`{"code":"return document.title"}` |
+| POST | `/api/browser/image` | 取页面图片，回 base64（不落盘）`{"selector":"img.cover"}` |
+| GET | `/api/browser/network` | **查抓到的请求**（见下） |
+
+## 抓页面请求怎么用
+
+扩展会在所有 http/https 页面注入 hook，页面里的每个 `fetch` / XHR 都会在完成后异步上报（几百毫秒延迟），
+落进本地 SQLite 的 `browser_network_records` 表。查询：
+
+```bash
+# 最近 20 条（分页列表：只用 page/pageSize，不会去问扩展）
+curl -s -H "X-Auth-Token: $T" \
+  'http://127.0.0.1:50050/api/browser/network?page=1&pageSize=20'
+
+# 按 URL 关键字过滤
+curl -s -H "X-Auth-Token: $T" \
+  'http://127.0.0.1:50050/api/browser/network?page=1&pageSize=20&filter=api/list'
+
+# 只看某次操作之后发的请求（先取当前毫秒时间戳）
+curl -s -H "X-Auth-Token: $T" \
+  "http://127.0.0.1:50050/api/browser/network?page=1&since=$(($(date +%s)*1000))"
+
+# 拿某一类的响应体（按 path 取 json 字段）
+curl -s -H "X-Auth-Token: $T" \
+  'http://127.0.0.1:50050/api/browser/network?page=1&filter=api/list&path=data.items'
+```
+
+常用参数：`filter`（URL 子串）、`method`、`status`、`client`、`pageId`、`since`/`from`/`to`（毫秒）、
+`uuid`（单条详情）、`withBody=1`（带请求体/响应体）、`path`（对 JSON 响应体取字段）、`pick`（字段投影）。
+
+⚠️ 一个坑：**不带 `tabId` 又不带 `page`/`uuid` 时**，服务端会去问扩展「当前活动标签页是哪个」——
+扩展没连就会返回 503 `extension_offline`。查库时带上 `page=1` 或 `uuid=...` 就绕开了。
+
+用 js 接口读页面自带的 SSR 状态（比抓接口更稳）：
+
+```bash
+curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
+  -X POST http://127.0.0.1:50050/api/browser/js \
+  -d '{"code":"return JSON.stringify(window.__INITIAL_STATE__).slice(0,2000)"}'
+```
+
+典型流程：`open` 打开页面 → 等 1~1.5s → `snapshot` 拿 ref → `click` / `input` → `text` 或 `network` 取结果。
+
+---
+
+## 给 AI 助手用（skill）
+
+`skill/webwright-browser-ops/SKILL.md` 是一份写给它看的操作手册：什么时候该走这套接口、先调什么后调什么、
+`ref` 怎么用、抓到的请求怎么查、哪些事做不到、报错怎么排。
+
+用法（任选一条）：
+
+- **Claude Code**：`cp -r skill/webwright-browser-ops ~/.claude/skills/`
+- **其它 agent**：把 `SKILL.md` 的内容贴进它的系统提示，或项目里的 `AGENTS.md` / `CLAUDE.md`
+- **最省事**：直接把那个文件丢进对话框，说一句「照这个来」
+
+里面已经带好了端口（50050）和 token，跟 `config.json` 对上。
+
+## 安全提醒
+
+- 后端只监听 `127.0.0.1`（`config.json` 的 `addr`）—— **别改成 `0.0.0.0`**，那等于把「操作你浏览器」的开关开到局域网。
+- 这个接口带着你浏览器里所有登录态，**token 就是钥匙**，别外传、别贴到公开的地方。
+- 不用时把运行后端的终端窗口 Ctrl+C 停掉。
+- 上面那个 token 是跟着 `config.json` 里的 `authPassword` 算出来的（HMAC-SHA256）。想换密码改 `config.json`，
+  然后这样拿新 token：
+  ```bash
+  curl -s -X POST http://127.0.0.1:50050/api/auth/login \
+    -H 'Content-Type: application/json' \
+    -d '{"username":"friend","password":"你的新密码"}'
+  # 返回里的 data.token 就是，填回扩展弹窗
+  ```
+
+## 常见问题
+
+| 现象 | 原因 / 处理 |
+|---|---|
+| 503 `extension_offline` | 扩展没连上。看弹窗「本机服务 / 当前页面」两行；服务地址填对没；后端窗口还活着吗 |
+| 504 `command timeout` | 页面卡住或没响应（比如选择器对不上） |
+| 401 | token 没带或填错（扩展弹窗里那格、curl 的 `X-Auth-Token`） |
+| 弹窗「当前页面 未注入，刷新页面」 | 刷新该标签页；扩展装好之前开的页面不会自动注入 |
+| `ref` 点了没反应 | `ref` 只在**本次快照**内有效，再次 snapshot 后旧 ref 全失效；页面重渲染后要重新 snapshot |
+| 点击/输入没生效 | 页面若校验 `event.isTrusted`（滑块、验证码）会失败——这是 Chrome 扩展的天然限制 |
+| 网络记录查不到 | 开关在扩展弹窗里（「网络记录」默认开）；开关改动要**刷新页面**才生效；上报有几百毫秒延迟 |
+| 双击二进制说「无法打开，因为来自身份不明的开发者」 | 没执行第 0 步。`xattr -dr com.apple.quarantine .`，或右键 → 打开 |
+| 端口 50050 被占 | 改 `config.json` 的 `addr`（比如 `127.0.0.1:50060`），扩展弹窗里的服务地址同步改 |
+
+## 想改配置
+
+`config.json`：
+
+```json
+{
+  "addr": "127.0.0.1:50050",
+  "dbPath": "data/webwright.db",
+  "authUser": "friend",
+  "authPassword": "wl-**********"
+}
+```
+
+命令行参数会覆盖配置文件：`./webwright-lite-darwin-arm64 -config config.json -addr 127.0.0.1:50060`。
+数据（SQLite）存在 `dbPath`，删掉那个文件 = 清空所有抓到的请求记录。
+
+## 它没有带什么
+
+从原项目（webwright）里把站点相关的东西全剪了：BOSS 直聘采集适配器、抖音/小红书/TikTok/91 视频下载、
+媒体库、岗位库、订阅任务、管理后台。这里只有：**浏览器操作 + 网络请求抓取**，跟站点无关，任何网站都能用。
