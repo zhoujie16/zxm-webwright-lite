@@ -7,11 +7,13 @@ import (
 	"webwright/server/internal/agent"
 	"webwright/server/internal/httpx"
 	"webwright/server/internal/store"
+	"webwright/server/internal/webui"
 )
 
 // helpText 浏览器打开根路径时给的说明（未登录会被 302 到 /login，两个路径挂同一段）
 const helpText = `webwright-lite 正在运行。
 
+看抓到的网络请求：http://127.0.0.1:50050/ui （页面里填 token，见 README）
 接口文档在 docs/api/README.md（一个接口一页）。
 先看扩展连没连：GET /api/browser/status（要带请求头 X-Auth-Token，见 README）。
 `
@@ -51,6 +53,9 @@ func Register(mux *http.ServeMux, st *store.Store, hub *agent.Hub, auth *Auth) {
 		}
 		httpx.WriteJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": "not found"})
 	})
+
+	// 网络记录查看页（单文件页面，内嵌在二进制里；不需要 token，页面里填）
+	mux.HandleFunc("/ui", webui.Handler())
 
 	// 根路径（以及未登录被 302 到的 /login）给一段说明文字
 	help := func(w http.ResponseWriter, r *http.Request) {

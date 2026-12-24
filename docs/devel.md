@@ -12,6 +12,8 @@ server/                                  Go 后端（源码）
     ├── store/network.go                 网络记录表：建表、插入、查询、删除
     ├── store/store.go                   SQLite 打开/关闭
     ├── vlogs/vlogs.go                   日志（这里就是 stdlib log 的薄封装）
+    ├── webui/webui.go                   Web UI 的 handler：把 index.html 原样吐出去
+    ├── webui/index.html                 单文件页面（原生 JS，无构建）：网络记录浏览
     └── handler/
         ├── routes.go                    路由注册（唯一的地方，加接口改这里）
         ├── agent.go                     /api/agent WebSocket + /api/browser/status + dispatch()
@@ -77,6 +79,7 @@ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o ..
   打开后刷新页面即注入，页面右下角出现入口
 - **后端日志**：直接打到 stdout（启动窗口里）
 - **看库**：`sqlite3 data/webwright.db "select id,method,status,url from browser_network_records order by id desc limit 20"`
+- **看页面**：浏览器开 `http://127.0.0.1:50050/ui`（改 `internal/webui/index.html` 后**要重新 `go build`**，它是 `go:embed` 进二进制的；不用重新加载扩展）
 
 ## 数据与清理
 

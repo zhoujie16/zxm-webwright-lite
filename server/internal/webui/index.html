@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>webwright-lite · 网络记录</title>
+<style>
+  :root { --b:#e5e6eb; --t:#1d2129; --w:#86909c; --pri:#165dff; --bg:#f7f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif; color:var(--t); background:var(--bg); }
+  header { display:flex; align-items:center; gap:12px; padding:12px 16px; background:#fff; border-bottom:1px solid var(--b); position:sticky; top:0; z-index:5; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 8px 0 0; }
+  .grow { flex:1; }
+  button, select, input { font: inherit; color: inherit; }
+  button { padding:5px 12px; border:1px solid var(--b); background:#fff; border-radius:4px; cursor:pointer; }
+  button:hover { border-color:var(--pri); color:var(--pri); }
+  button.danger:hover { border-color:#f53f3f; color:#f53f3f; }
+  button.primary { background:var(--pri); border-color:var(--pri); color:#fff; }
+  input, select { padding:5px 8px; border:1px solid var(--b); border-radius:4px; background:#fff; }
+  #status { font-size:12px; padding:2px 8px; border-radius:10px; background:#f2f3f5; color:var(--w); }
+  #status.on { background:#e8ffea; color:#00b42a; }
+  main { padding:12px 16px 40px; }
+  #filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff; border:1px solid var(--b); border-radius:6px; padding:10px; }
+  #meta { color:var(--w); margin:10px 2px; font-size:13px; }
+  .card { background:#fff; border:1px solid var(--b); border-radius:6px; padding:10px 12px; margin-bottom:8px; cursor:pointer; }
+  .card:hover { border-color:var(--pri); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .tag { font-size:12px; padding:1px 6px; border-radius:3px; background:#f2f3f5; color:var(--w); }
+  .tag.m { background:#e8f3ff; color:#165dff; }
+  .tag.s2 { background:#e8ffea; color:#00b42a; }
+  .tag.s3 { background:#e8f3ff; color:#165dff; }
+  .tag.s4 { background:#fff7e8; color:#ff7d00; }
+  .tag.s5 { background:#ffece8; color:#f53f3f; }
+  .muted { color:var(--w); font-size:12px; }
+  .url { word-break:break-all; margin-top:4px; }
+  #pager { display:flex; gap:8px; align-items:center; margin-top:12px; }
+  dialog { width:min(1100px, 94vw); max-height:86vh; border:1px solid var(--b); border-radius:8px; padding:0; }
+  dialog::backdrop { background:rgba(0,0,0,.35); }
+  .dlg-head { display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--b); position:sticky; top:0; background:#fff; }
+  .dlg-body { padding:12px 14px; overflow:auto; max-height:calc(86vh - 50px); }
+  table.kv { border-collapse:collapse; width:100%; margin-bottom:12px; }
+  table.kv td { border:1px solid var(--b); padding:4px 8px; vertical-align:top; font-size:13px; }
+  table.kv td:first-child { width:110px; color:var(--w); white-space:nowrap; }
+  h3 { font-size:13px; margin:14px 0 6px; }
+  pre { background:#f7f8fa; border:1px solid var(--b); border-radius:4px; padding:8px; overflow:auto; max-height:320px; margin:0; font-size:12px; white-space:pre-wrap; word-break:break-all; }
+  #login { max-width:420px; margin:40px auto; background:#fff; border:1px solid var(--b); border-radius:8px; padding:20px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>webwright-lite · 网络记录</h1>
+  <span id="status">检查中…</span>
+  <span class="grow"></span>
+  <button id="btnRefresh">刷新</button>
+  <button id="btnClear" class="danger">清空全部</button>
+  <button id="btnToken">换 token</button>
+</header>
+
+<div id="login" hidden>
+  <h3 style="margin-top:0">填接口 token</h3>
+  <p class="muted">见 README 里那串（或 <code>POST /api/auth/login</code> 用密码换）。只存在本机浏览器 localStorage 里。</p>
+  <div class="row">
+    <input id="tokenInput" type="password" placeholder="X-Auth-Token" style="flex:1">
+    <button id="btnSaveToken" class="primary">保存</button>
+  </div>
+  <p id="loginErr" class="muted" style="color:#f53f3f"></p>
+</div>
+
+<main id="app" hidden>
+  <form id="filters">
+    <input id="fFilter" placeholder="URL 关键字" style="width:220px">
+    <input id="fClient" placeholder="客户端" style="width:110px">
+    <input id="fTabId" placeholder="tabId" style="width:90px">
+    <select id="fMethod">
+      <option value="">方法</option>
+      <option>GET</option><option>POST</option><option>PUT</option>
+      <option>DELETE</option><option>PATCH</option><option>OPTIONS</option><option>HEAD</option>
+    </select>
+    <input id="fStatus" placeholder="状态码" style="width:80px">
+    <label class="muted">从 <input id="fFrom" type="datetime-local"></label>
+    <label class="muted">到 <input id="fTo" type="datetime-local"></label>
+    <select id="fPageSize">
+      <option value="20">20 条/页</option>
+      <option value="50" selected>50 条/页</option>
+      <option value="100">100 条/页</option>
+      <option value="200">200 条/页</option>
+    </select>
+    <button type="submit" class="primary">查询</button>
+    <button type="button" id="btnReset">重置</button>
+  </form>
+
+  <div id="meta"></div>
+  <div id="list"></div>
+  <div id="pager">
+    <button id="btnPrev">上一页</button>
+    <span id="pagerInfo" class="muted"></span>
+    <button id="btnNext">下一页</button>
+  </div>
+</main>
+
+<dialog id="detail">
+  <div class="dlg-head">
+    <strong id="dlgTitle">HTTP 记录详情</strong>
+    <span class="grow"></span>
+    <button id="btnCopyBody">复制响应体</button>
+    <button id="btnDelOne" class="danger">删除这条</button>
+    <button id="btnCloseDlg">关闭</button>
+  </div>
+  <div class="dlg-body" id="dlgBody"></div>
+</dialog>
+
+<script>
+(function () {
+  var TOKEN_KEY = 'wl_ui_token';
+  var state = { token: localStorage.getItem(TOKEN_KEY) || '', page: 1, pageSize: 50, total: 0, records: [], current: null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtTime(ms, withMs) {
+    if (!ms) return '-';
+    var d = new Date(ms);
+    var p = function (n, l) { return String(n).padStart(l || 2, '0'); };
+    var s = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    return withMs ? s + '.' + p(d.getMilliseconds(), 3) : s;
+  }
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (!n) return '-';
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
+  }
+  function statusCls(s) {
+    if (!s) return '';
+    if (s >= 500) return 's5';
+    if (s >= 400) return 's4';
+    if (s >= 300) return 's3';
+    if (s >= 200) return 's2';
+    return '';
+  }
+
+  function showLogin(msg) {
+    $('login').hidden = false; $('app').hidden = true;
+    $('loginErr').textContent = msg || '';
+    $('tokenInput').value = state.token || '';
+    $('tokenInput').focus();
+  }
+  function showApp() { $('login').hidden = true; $('app').hidden = false; }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({ 'X-Auth-Token': state.token }, opts.headers || {});
+    return fetch(path, Object.assign({}, opts, { headers: headers })).then(function (res) {
+      if (res.status === 401) { showLogin('token 不对或已失效'); throw new Error('unauthorized'); }
+      return res.text().then(function (text) {
+        var body = null;
+        try { body = JSON.parse(text); } catch (e) { body = null; }
+        if (!body || !body.ok) throw new Error((body && body.error) || ('HTTP ' + res.status + ' ' + text.slice(0, 120)));
+        return body.data;
+      });
+    });
+  }
+
+  // ---------- 状态 ----------
+  function loadStatus() {
+    fetch('/api/browser/status', { headers: { 'X-Auth-Token': state.token } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var el = $('status');
+        if (j && j.ok && j.connected) {
+          el.textContent = '扩展在线：' + (j.clients || []).join(', ');
+          el.className = 'on';
+        } else {
+          el.textContent = '扩展离线';
+          el.className = '';
+        }
+      })
+      .catch(function () { $('status').textContent = '后端未响应'; $('status').className = ''; });
+  }
+
+  // ---------- 列表 ----------
+  function queryString() {
+    var q = new URLSearchParams();
+    q.set('page', String(state.page));
+    q.set('pageSize', String(state.pageSize));
+    q.set('withBody', '0');
+    var f = $('fFilter').value.trim(); if (f) q.set('filter', f);
+    var c = $('fClient').value.trim(); if (c) q.set('client', c);
+    var t = $('fTabId').value.trim(); if (t) q.set('tabId', t);
+    var m = $('fMethod').value; if (m) q.set('method', m);
+    var s = $('fStatus').value.trim(); if (s) q.set('status', s);
+    var from = $('fFrom').value; if (from) q.set('from', String(new Date(from).getTime()));
+    var to = $('fTo').value; if (to) q.set('to', String(new Date(to).getTime()));
+    return q.toString();
+  }
+
+  function loadList() {
+    $('meta').textContent = '加载中…';
+    api('/api/browser/network?' + queryString()).then(function (data) {
+      state.records = data.records || [];
+      state.total = data.total || 0;
+      state.pageSize = data.pageSize || state.pageSize;
+      renderList();
+    }).catch(function (err) {
+      if (String(err.message) === 'unauthorized') return;
+      $('meta').textContent = '查询失败：' + err.message;
+      $('list').innerHTML = '';
+    });
+  }
+
+  function renderList() {
+    var totalPages = Math.max(1, Math.ceil(state.total / state.pageSize));
+    $('meta').textContent = '共 ' + state.total + ' 条 · 第 ' + state.page + ' / ' + totalPages + ' 页';
+    $('pagerInfo').textContent = state.page + ' / ' + totalPages;
+    $('btnPrev').disabled = state.page <= 1;
+    $('btnNext').disabled = state.page >= totalPages;
+    if (!state.records.length) { $('list').innerHTML = '<div class="muted">没有记录（扩展弹窗里「网络记录」开关要开着；开关改动要刷新页面）</div>'; return; }
+    $('list').innerHTML = state.records.map(function (r, i) {
+      return '<div class="card" data-i="' + i + '">'
+        + '<div class="row">'
+        + '<span class="tag m">' + esc(r.method || '-') + '</span>'
+        + (r.status ? '<span class="tag ' + statusCls(r.status) + '">' + esc(r.status) + '</span>' : '<span class="tag">无响应</span>')
+        + '<span class="muted">' + esc(r.statusText || '') + '</span>'
+        + '<span class="muted">耗时 ' + esc(r.durationMs || 0) + ' ms</span>'
+        + '<span class="muted">请求 ' + fmtBytes(r.reqBodySize) + ' / 响应 ' + fmtBytes(r.resBodySize) + '</span>'
+        + '<span class="grow"></span>'
+        + '<span class="muted">' + fmtTime(r.startAt) + '</span>'
+        + '</div>'
+        + '<div class="url">' + esc(r.url) + '</div>'
+        + '<div class="muted">' + esc(r.pageUrl || '') + ' · tab ' + esc(r.tabId) + ' · ' + esc(r.client || '-') + ' · ' + esc(r.kind || '') + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  // ---------- 详情 ----------
+  function pretty(body) {
+    if (!body) return '';
+    if (body.length > 200 * 1024) return body;
+    try { return JSON.stringify(JSON.parse(body), null, 2); } catch (e) { return body; }
+  }
+  function headersText(h) {
+    var ks = Object.keys(h || {});
+    if (!ks.length) return '';
+    return ks.map(function (k) { return k + ': ' + h[k]; }).join('\n');
+  }
+  function openDetail(uuid) {
+    $('dlgBody').innerHTML = '<div class="muted">加载中…</div>';
+    $('detail').showModal();
+    api('/api/browser/network?uuid=' + encodeURIComponent(uuid)).then(function (data) {
+      var r = (data.records || [])[0];
+      if (!r) { $('dlgBody').innerHTML = '<div class="muted">记录不存在</div>'; return; }
+      state.current = r;
+      $('dlgBody').innerHTML =
+        '<table class="kv">'
+        + '<tr><td>URL</td><td>' + esc(r.method) + ' ' + esc(r.url) + '</td></tr>'
+        + '<tr><td>页面</td><td>' + esc(r.pageUrl) + '</td></tr>'
+        + '<tr><td>状态</td><td>' + (r.status ? esc(r.status) : '无响应') + ' ' + esc(r.statusText || '') + ' · ' + esc(r.durationMs || 0) + ' ms</td></tr>'
+        + '<tr><td>时间</td><td>' + fmtTime(r.startAt, true) + ' （入库 ' + fmtTime(r.receivedAt, true) + '）</td></tr>'
+        + '<tr><td>定位</td><td>id ' + esc(r.id) + ' · seq ' + esc(r.seq) + ' · tabId ' + esc(r.tabId) + ' · client ' + esc(r.client || '-') + '</td></tr>'
+        + '<tr><td>pageId</td><td>' + esc(r.pageId) + '</td></tr>'
+        + '<tr><td>uuid</td><td>' + esc(r.uuid) + '</td></tr>'
+        + (r.error ? '<tr><td>error</td><td style="color:#f53f3f">' + esc(r.error) + '</td></tr>' : '')
+        + '</table>'
+        + '<h3>请求头</h3><pre>' + esc(headersText(r.reqHeaders) || '（空）') + '</pre>'
+        + '<h3>请求体</h3><pre>' + esc(pretty(r.reqBody) || '（空）') + '</pre>'
+        + '<h3>响应头</h3><pre>' + esc(headersText(r.resHeaders) || '（空）') + '</pre>'
+        + '<h3>响应体</h3><pre id="resBodyPre">' + esc(pretty(r.resBody) || '（空）') + '</pre>';
+    }).catch(function (err) {
+      if (String(err.message) === 'unauthorized') { $('detail').close(); return; }
+      $('dlgBody').innerHTML = '<div class="muted">详情加载失败：' + esc(err.message) + '</div>';
+    });
+  }
+
+  // ---------- 事件 ----------
+  $('filters').addEventListener('submit', function (e) { e.preventDefault(); state.page = 1; state.pageSize = Number($('fPageSize').value); loadList(); });
+  $('btnReset').addEventListener('click', function () {
+    ['fFilter', 'fClient', 'fTabId', 'fStatus', 'fFrom', 'fTo'].forEach(function (id) { $(id).value = ''; });
+    $('fMethod').value = '';
+    state.page = 1; loadList();
+  });
+  $('list').addEventListener('click', function (e) {
+    var card = e.target.closest ? e.target.closest('.card') : null;
+    if (!card) return;
+    var r = state.records[Number(card.getAttribute('data-i'))];
+    if (r) openDetail(r.uuid);
+  });
+  $('btnPrev').addEventListener('click', function () { if (state.page > 1) { state.page -= 1; loadList(); } });
+  $('btnNext').addEventListener('click', function () { state.page += 1; loadList(); });
+  $('btnRefresh').addEventListener('click', function () { loadStatus(); loadList(); });
+  $('btnCloseDlg').addEventListener('click', function () { $('detail').close(); });
+  $('btnDelOne').addEventListener('click', function () {
+    if (!state.current) return;
+    if (!confirm('删除这条记录？\n' + state.current.method + ' ' + state.current.url)) return;
+    api('/api/browser/network/records/' + state.current.id, { method: 'DELETE' }).then(function () {
+      $('detail').close(); loadList();
+    }).catch(function (err) { alert('删除失败：' + err.message); });
+  });
+  $('btnClear').addEventListener('click', function () {
+    if (!confirm('清空全部 HTTP 记录？不可恢复。')) return;
+    api('/api/browser/network/records', { method: 'DELETE' }).then(function (d) {
+      alert('已删除 ' + (d && d.removed || 0) + ' 条');
+      state.page = 1; loadList();
+    }).catch(function (err) { alert('清空失败：' + err.message); });
+  });
+  $('btnCopyBody').addEventListener('click', function () {
+    if (!state.current) return;
+    navigator.clipboard.writeText(state.current.resBody || '').then(function () { alert('已复制响应体'); }, function () { alert('复制失败，请手动选择'); });
+  });
+  $('btnToken').addEventListener('click', function () { showLogin(''); });
+  $('btnSaveToken').addEventListener('click', function () {
+    state.token = $('tokenInput').value.trim();
+    localStorage.setItem(TOKEN_KEY, state.token);
+    showApp(); loadStatus(); loadList();
+  });
+  $('tokenInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnSaveToken').click(); });
+
+  // ---------- 启动 ----------
+  if (!state.token) showLogin(''); else { showApp(); loadStatus(); loadList(); }
+  setInterval(loadStatus, 5000);
+})();
+</script>
+</body>
+</html>

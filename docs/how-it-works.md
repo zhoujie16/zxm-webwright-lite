@@ -10,6 +10,7 @@
 ```
 
 - **后端**是一个 Go 二进制（`server/`），SQLite 存抓到的请求记录。除 `modernc.org/sqlite`（纯 Go）外无第三方依赖，不需要 cgo。
+- **Web UI** 是 `server/internal/webui/index.html` 一个文件，用 `go:embed` 打进二进制，挂在 `/ui`（只读浏览网络记录，页面里填 token 后照常调 `/api/browser/network`）。
 - **扩展**是 Chrome MV3，无构建步骤：`manifest.json` 里的 `js` 数组就是加载顺序。
 - **没有 CDP / remote debugging**：扩展主动连后端，所以不用重启浏览器、不用牺牲登录态。
 

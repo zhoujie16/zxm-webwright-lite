@@ -91,6 +91,8 @@ curl -s -H "X-Auth-Token: $T" 'http://127.0.0.1:50050/api/browser/text'    # 当
 
 ## 抓页面请求（`/api/browser/network`）
 
+> 人要看记录：`http://127.0.0.1:50050/ui` 有只读页面（筛选/分页/详情/删除）。你（AI）直接用下面的接口查，别去开页面。
+
 扩展在所有 http/https 页面 hook 了 `fetch` 与 XHR，每条完成后异步上报（几百毫秒延迟）落进
 `browser_network_records`，接口只查库、不等页面。
 

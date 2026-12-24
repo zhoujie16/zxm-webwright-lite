@@ -8,7 +8,20 @@
 |---|---|
 | `/` | 未登录会被 302 到 `/login`，那里是一段纯文本说明（不是页面） |
 | `/login` | 同一段说明文字（不需要 token） |
+| `/ui` | **网络记录查看页**（单文件页面，内嵌在二进制里；不需要 token，页面里填） |
 | 其它 `/api/*` | 统一回 JSON：`404 {"ok":false,"error":"not found"}` |
+
+## GET /ui
+
+浏览器直接打开的一个只读页面，不用登录、也不带任何数据（页面里的接口调用自己带 `X-Auth-Token`）。
+
+- 顶部：扩展在线状态（每 5 秒查一次 `/api/browser/status`）、刷新、清空全部、换 token
+- 筛选：URL 关键字（`filter`）、客户端、tabId、方法、状态码、时间范围（`from`/`to`）、每页条数
+- 列表：时间 / 方法 / 状态码 / 耗时 / 请求与响应大小 / URL，点一行看详情
+- 详情：请求头体、响应头体（JSON 自动格式化），可复制响应体、删单条
+- 背后调的就是 `GET /api/browser/network`、`GET /api/browser/network?uuid=`、`DELETE /api/browser/network/records[/{id}]`
+
+页面源码在 `server/internal/webui/index.html`（`go:embed` 进二进制，改完要重新编译）。
 
 ## GET /healthz
 

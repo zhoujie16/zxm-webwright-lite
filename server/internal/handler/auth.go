@@ -98,11 +98,11 @@ func (a *Auth) authorized(r *http.Request) bool {
 	return false
 }
 
-// isPublic 白名单：只有健康检查、登录 / 登出接口、/login 说明页放行。
+// isPublic 白名单：只有健康检查、登录 / 登出接口、/login 说明页、/ui 页面放行。
 // 其余 /api/* 都要凭证（401）；未登录的页面类请求会被 302 到 /login。
 func (a *Auth) isPublic(r *http.Request) bool {
 	switch r.URL.Path {
-	case "/healthz", "/api/auth/login", "/api/auth/logout", "/login":
+	case "/healthz", "/api/auth/login", "/api/auth/logout", "/login", "/ui":
 		return true
 	default:
 		return false
