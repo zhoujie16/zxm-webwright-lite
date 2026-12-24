@@ -28,7 +28,7 @@
 响应（主 frame）：
 
 ```json
-{"ok": true, "data": {"value": {"nickname": "小真泪", "redId": "42306743400"}, "type": "object"}}
+{"ok": true, "data": {"value": {"name": "alice", "level": 3}, "type": "object"}}
 ```
 
 响应（`allFrames: true`）：
