@@ -77,3 +77,8 @@ POST /api/auth/login
 | 打开详情页、读完关闭 | open → text → close | [guides/open-detail-and-close.md](guides/open-detail-and-close.md) |
 | 抓某个操作触发的接口 | 取时间戳 → click → network(since) | [guides/capture-triggered-api.md](guides/capture-triggered-api.md) |
 | 读页面 SSR 内嵌状态 | network 找不到接口 → js 读全局变量 | [guides/read-ssr-state.md](guides/read-ssr-state.md) |
+
+## 还想知道更多
+
+- 通道原理、三档注入、网络 hook 链路、数据库表、已知限制 → [../how-it-works.md](../how-it-works.md)
+- 改代码 / 重新编译 / 加一个指令要改哪四处 / 调试 → [../devel.md](../devel.md)

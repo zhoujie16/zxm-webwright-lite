@@ -15,10 +15,20 @@ config.json                      配置文件：端口、数据库、登录账�
 webwright-lite-darwin-arm64      苹果芯片 Mac（M1/M2/M3/M4）用
 webwright-lite-darwin-amd64      Intel 芯片 Mac 用
 start.command                      双击启动（等价于下面第 1 步，会自动挑对架构）
-extension/                       Chrome 扩展，安装时选这个目录
+extension/                       Chrome 扩展（既是装的那个，也是它的源码）
 skill/webwright-browser-ops/     给 AI 助手用的操作手册（怎么用这些接口干活）
 docs/api/                        逐接口文档：参数表 / 默认值 / 返回结构 / 报错 + 5 篇典型流程
+docs/how-it-works.md             原理：指令通道、三档注入、网络 hook 链路、数据库表、已知限制
+docs/devel.md                    改代码 / 重新编译 / 加一个指令要改哪四处 / 调试
+server/                          Go 后端源码（含 go.mod / go.sum）
+scripts/build.sh                 一键重编译 + 重新打包
 README.md                        本文件
+```
+
+**源码都带着**：`server/`（Go）+ `extension/`（JS）+ `scripts/build.sh`，装个 Go 就能自己改、自己编：
+
+```bash
+bash scripts/build.sh     # 编出三个平台二进制并重打这个 zip
 ```
 
 不确定自己是哪种芯片：终端里敲 `uname -m`，出 `arm64` 用 arm64，`x86_64` 用 amd64。

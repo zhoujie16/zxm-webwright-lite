@@ -18,7 +18,7 @@ rm -rf "$PKG" dist/webwright-lite-macos.zip
 mkdir -p "$PKG"
 cp README.md config.json start.command "$PKG"/
 cp dist/webwright-lite-darwin-arm64 dist/webwright-lite-darwin-amd64 "$PKG"/
-cp -r extension skill docs "$PKG"/
+cp -r extension skill docs server scripts "$PKG"/
 ( cd dist && zip -qr webwright-lite-macos.zip webwright-lite-macos )
 
 ls -lh dist/webwright-lite-macos.zip
