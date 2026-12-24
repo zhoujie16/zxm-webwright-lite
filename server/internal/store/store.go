@@ -1,4 +1,4 @@
-// 数据访问层：只保留网络记录表（探针版）
+// 数据访问层：SQLite 打开 / 关闭（建表与查询见 network.go）
 package store
 
 import (

@@ -60,8 +60,8 @@ func (a *Auth) Wrap(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		// 接口与媒体文件都返回 401 JSON；媒体请求不是页面导航，别重定向成登录页 HTML
-		if strings.HasPrefix(r.URL.Path, "/api/") || strings.HasPrefix(r.URL.Path, "/media/") {
+		// 接口一律回 401 JSON；其余页面类请求 302 到 /login（那里是说明文字）
+		if strings.HasPrefix(r.URL.Path, "/api/") {
 			httpx.WriteJSON(w, http.StatusUnauthorized, map[string]any{"ok": false, "error": "未登录或凭证已失效"})
 			return
 		}
@@ -98,37 +98,15 @@ func (a *Auth) authorized(r *http.Request) bool {
 	return false
 }
 
-// isPublic 白名单：只有登录页与它渲染需要的静态资源放行；接口、媒体文件、
-// 以及其它页面路由（/、/admin/* 等）未登录都不放行——页面类请求会被 302 到 /login。
+// isPublic 白名单：只有健康检查、登录 / 登出接口、/login 说明页放行。
+// 其余 /api/* 都要凭证（401）；未登录的页面类请求会被 302 到 /login。
 func (a *Auth) isPublic(r *http.Request) bool {
-	path := r.URL.Path
-	switch {
-	case path == "/healthz":
-		return true
-	case path == "/api/auth/login", path == "/api/auth/logout":
-		return true
-	case strings.HasPrefix(path, "/api/"), strings.HasPrefix(path, "/media/"):
-		return false
-	case path == "/login":
-		// 登录页骨架：未登录也得能打开，否则会跳到自己
+	switch r.URL.Path {
+	case "/healthz", "/api/auth/login", "/api/auth/logout", "/login":
 		return true
 	default:
-		return isStaticAsset(path)
+		return false
 	}
-}
-
-// isStaticAsset 静态资源：两个前端的 /assets/*、图标与 manifest。
-// 只按路径前缀/文件白名单认，不做扩展名通配——页面路由（/、/admin/jobs 等）必须返回 false。
-func isStaticAsset(path string) bool {
-	switch {
-	case strings.HasPrefix(path, "/assets/"), strings.HasPrefix(path, "/admin/assets/"):
-		return true
-	case strings.HasPrefix(path, "/icons/"):
-		return true
-	case path == "/manifest.webmanifest", path == "/favicon.ico":
-		return true
-	}
-	return false
 }
 
 // requestToken 从请求头取 token：Authorization: Bearer xxx 或 X-Auth-Token: xxx

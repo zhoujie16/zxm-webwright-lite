@@ -19,7 +19,7 @@
     "text": "页面可见文本",
     "elements": [
       {"ref": "e17", "tag": "input", "type": "text", "text": "", "href": "", "disabled": false},
-      {"ref": "e21", "tag": "a", "type": "", "text": "示例链接", "href": "/job_detail/00e1812de52d9ee70nJ72Nq8EFZQ.html", "disabled": false}
+      {"ref": "e21", "tag": "a", "type": "", "text": "示例链接", "href": "/detail/abc.html", "disabled": false}
     ]
   }
 }

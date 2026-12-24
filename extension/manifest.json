@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "浏览器工具 Webwright",
+  "name": "浏览器工具 Webwright Lite",
   "version": "0.1.0",
-  "description": "把浏览器的读写能力暴露成 HTTP 接口：页面快照、点击输入、批量采集、网络请求记录，站点能力由适配器扩展",
+  "description": "把浏览器的读写能力暴露成本机 HTTP 接口：页面快照、点击输入、滚动、执行 JS、网络记录",
   "permissions": [
     "storage",
     "tabs",

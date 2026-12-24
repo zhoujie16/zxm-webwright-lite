@@ -1,4 +1,4 @@
-// 原在 handler/job.go（BOSS 岗位接口）里，剪枝后剩这两个通用小工具
+// 通用小工具
 package handler
 
 import "strconv"

@@ -25,7 +25,7 @@ export function scrollPage(payload) {
         world: 'MAIN',
         // 注入函数会被序列化执行，不能引用模块作用域的变量，参数只能走 args
         func: async (dy, selector, times, intervalMs) => {
-          // 找出页面里真正能滚动的容器：window 往往不可滚（抖音主页是内部容器滚动）
+          // 找出页面里真正能滚动的容器：window 往往不可滚（有的站点是内部容器滚动）
           const findScroller = () => {
             const candidates = [];
             const consider = (el) => {

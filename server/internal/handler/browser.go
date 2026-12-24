@@ -248,7 +248,7 @@ func BrowserScroll(hub *agent.Hub) http.HandlerFunc {
 }
 
 // BrowserJS 在页面主世界执行一段 JS，用于读取页面内嵌的状态数据
-// 典型用法：小红书、Next.js 这类站点的 SSR 数据写在 window 全局变量里，没有对应的 XHR 接口；
+// 典型用法：Next.js 这类站点的 SSR 数据写在 window 全局变量里，没有对应的 XHR 接口；
 // 另一种用法是调用页面自己的签名函数后再发请求，避免自行实现签名算法
 func BrowserJS(hub *agent.Hub) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

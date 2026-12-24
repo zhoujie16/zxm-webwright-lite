@@ -9,7 +9,7 @@ import (
 // MaxBodySize 单次请求体上限
 const MaxBodySize = 20 << 20
 
-// AllowCORS 扩展从 zhipin.com 发起请求属于跨域，统一放行
+// AllowCORS 统一放行跨域（扩展的 service worker、本地工具发的请求都是跨域）
 func AllowCORS(w http.ResponseWriter) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Auth-Token, Authorization")

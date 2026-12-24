@@ -1,5 +1,5 @@
 /**
- * 页面发起的 HTTP 转发：岗位入库（批量采集逐条入库）、收藏状态查询、网络记录上报
+ * 页面发起的 HTTP 转发：网络记录上报
  * content script 直接请求会受页面 CSP 限制，统一走这里
  */
 import { readServerURL, readServerToken, readClientName } from './config.js';

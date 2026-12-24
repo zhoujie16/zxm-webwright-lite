@@ -1,4 +1,4 @@
-// 探针版：日志改 stdlib，不依赖本机 VictoriaLogs
+// 日志：stdlib log 的薄封装（Infof / Warnf / Errorf / Log / Flush）
 package vlogs
 
 import (
