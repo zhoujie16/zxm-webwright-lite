@@ -16,7 +16,8 @@ webwright-lite-darwin-arm64      苹果芯片 Mac（M1/M2/M3/M4）用
 webwright-lite-darwin-amd64      Intel 芯片 Mac 用
 start.command                      双击启动（等价于下面第 1 步，会自动挑对架构）
 extension/                       Chrome 扩展（既是装的那个，也是它的源码）
-skill/webwright-browser-ops/     给 AI 助手用的操作手册（怎么用这些接口干活）
+skill/webwright-browser-ops/     给 AI 助手用的操作手册：SKILL.md + scripts/wl.sh（现成命令）
+                                 + references/（接口文档与原理，随 skill 自带）
 docs/api/                        逐接口文档：参数表 / 默认值 / 返回结构 / 报错 + 5 篇典型流程
 docs/how-it-works.md             原理：指令通道、三档注入、网络 hook 链路、数据库表、已知限制
 docs/devel.md                    改代码 / 重新编译 / 加一个指令要改哪四处 / 调试
@@ -198,14 +199,20 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 
 ## 给 AI 助手用（skill）
 
-`skill/webwright-browser-ops/SKILL.md` 是一份写给它看的操作手册：什么时候该走这套接口、先调什么后调什么、
-`ref` 怎么用、抓到的请求怎么查、哪些事做不到、报错怎么排。
+`skill/webwright-browser-ops/` 是一份**自带文档和脚本**的 skill：
+
+```
+SKILL.md              操作手册：什么时候走这套接口、先调什么后调什么、ref 怎么用、边界、排障
+scripts/wl.sh         现成命令（只依赖 curl）：status / text / snapshot / click / input / js / network ...
+references/api/       接口文档全量带在路上（一个接口一页 + 5 篇流程），复制 skill 目录也不会断
+references/how-it-works.md  原理/数据库/限制     references/devel.md  改代码/重编译
+```
 
 用法（任选一条）：
 
 - **Claude Code**：`cp -r skill/webwright-browser-ops ~/.claude/skills/`
 - **其它 agent**：把 `SKILL.md` 的内容贴进它的系统提示，或项目里的 `AGENTS.md` / `CLAUDE.md`
-- **最省事**：直接把那个文件丢进对话框，说一句「照这个来」
+- **最省事**：直接把 `SKILL.md` 丢进对话框，说一句「照这个来」
 
 里面已经带好了端口（50050）和 token，跟 `config.json` 对上。
 

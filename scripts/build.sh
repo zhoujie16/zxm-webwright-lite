@@ -12,6 +12,12 @@ mkdir -p dist
 ( cd server && GOOS=darwin GOARCH=arm64 "$GO" build -trimpath -ldflags '-s -w' -o ../dist/webwright-lite-darwin-arm64 ./cmd/server )
 ( cd server && GOOS=darwin GOARCH=amd64 "$GO" build -trimpath -ldflags '-s -w' -o ../dist/webwright-lite-darwin-amd64 ./cmd/server )
 
+# skill 自带接口文档与原理页（拷走 skill 目录也能查参数）；references 由 docs 同步，别手改
+rm -rf skill/webwright-browser-ops/references
+mkdir -p skill/webwright-browser-ops/references
+cp -r docs/api skill/webwright-browser-ops/references/api
+cp docs/how-it-works.md docs/devel.md skill/webwright-browser-ops/references/
+
 # 组包：README + 配置 + 启动脚本 + 两个 mac 二进制 + 扩展 + skill
 PKG=dist/webwright-lite-macos
 rm -rf "$PKG" dist/webwright-lite-macos.zip

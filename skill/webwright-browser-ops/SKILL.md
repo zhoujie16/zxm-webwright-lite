@@ -30,6 +30,21 @@ X-Auth-Token: f669adb06ee99ff81ec242369d747abd1ee427b7345df5ec99de63cc3da38a73
 
 统一返回 `{"ok":true,"data":...,"error":""}`。`tabId` 不传 = 当前活动标签页。
 
+### 现成命令：`scripts/wl.sh`（就在本 skill 目录里，只依赖 curl）
+
+```bash
+export WL_TOKEN=<token>          # 或 echo <token> > ~/.webwright-lite-token
+scripts/wl.sh status
+scripts/wl.sh text --selector .detail          # 读区块文本（--format html 拿 innerHTML）
+scripts/wl.sh snapshot                         # 元素快照 → 拿 ref
+scripts/wl.sh click --ref e12
+scripts/wl.sh input --ref e5 --text hello --submit
+scripts/wl.sh js --code 'return document.title'
+scripts/wl.sh network --filter api/list --page 1 --pageSize 20
+```
+
+`scripts/wl.sh help` 有全部子命令。下面写的 curl 是等价的原始调用 —— 脚本没覆盖的参数（`pick` 投影、`allFrames` 等）就自己用 curl / POST 发。
+
 ### 第一动作永远是 status
 
 ```bash
@@ -58,8 +73,9 @@ curl -s -H "X-Auth-Token: $T" 'http://127.0.0.1:50050/api/browser/text'    # 当
 
 ## 接口速查
 
-**调用前先看参数页**：每个接口的完整参数表、默认值 / 取值范围、返回结构在 `docs/api/<接口>.md`
-（索引 `docs/api/README.md`）。最常用的是 `docs/api/browser/js.md`、`scroll.md`、`image.md`、`network.md`。
+**调用前先看参数页**：每个接口的完整参数表、默认值 / 取值范围、返回结构都**随本 skill 一起带着**，在
+`references/api/browser/<接口>.md`（索引 `references/api/README.md`；通道原理/数据库/限制在 `references/how-it-works.md`）。
+最常翻的是 `js.md`、`scroll.md`、`image.md`、`network.md`。
 
 | 方法 | 路径 | 干什么 |
 |---|---|---|
