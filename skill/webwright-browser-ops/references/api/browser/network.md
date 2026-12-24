@@ -70,6 +70,7 @@ GET /api/browser/network?uuid=b2b2c0f4-6d4e-4d1e-9e6a-0b1c2d3e4f5a
 - **响应体不截断**；单字段可能很大（列表接口常见几百 KB）
 - 记录顺序按 `startAt` 升序、同时间按页面内 `seq`、再按入库 `id` 排序，即页面发起请求的顺序
 - 只记录 `fetch` 与 XHR，**不含** `img`、`script`、`css` 等资源加载
+- 打给**本后端自己**的请求不记：扩展上报前会丢掉「url 或 pageUrl 以配置的服务地址开头」的记录（否则开着 `/ui` 页面时它每 5 秒一次的 `/api/browser/status`、以及它自己的 `network` 查询会把自己刷进记录表）
 - 请求头只包含页面 JS 显式设置的那些，浏览器自动附加的 `Cookie`、`User-Agent` 等拿不到；`reqHeaders` 与 `resHeaders` 的**键统一小写**
 - 跨域的不透明响应（`opaque`）读不到响应体：`status` 为 0、`resHeaders` 空、`resBody` 写成 `[skipped: unknown content-type]`（拿不到 content-type 就走跳过分支）
 - 记录是**异步上报**的：请求完成后还要经过页面到扩展、扩展到后端两跳，查询时可能比请求完成晚几十到几百毫秒；需要立刻拿结果的话隔 300~500ms 重查一次即可

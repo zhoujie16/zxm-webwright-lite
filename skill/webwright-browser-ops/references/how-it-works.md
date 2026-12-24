@@ -54,6 +54,7 @@
 - `content/net/hook.js` 用 `chrome.scripting.registerContentScripts` **动态注册**（`world:'MAIN'`、`runAt:'document_start'`、`persistAcrossSessions:false`）。之所以不用 manifest 静态条目：静态条目撤不掉，而开关得能跟着变
 - 开关存 `chrome.storage.local` 的 `zxm_net_enabled`，**默认开**；切换只对之后加载的页面生效 → **要刷新页面**
 - 只拦 `fetch` 与 XHR（旁路记录，原函数照常调用）；`img` / `script` / `css` 不记
+- 打给后端自己地址的请求在上报前丢掉（`uploadNetworkRecord` 里比对配置的服务地址，`url` 或 `pageUrl` 命中即跳）——`/ui` 页面的轮询不会入库
 - 每条完成后 `postMessage` 给 `content/net/bridge.js`，background 异步 POST 落库；`uuid` 是唯一键，重复上报按幂等处理
 - 上报失败等 10 秒重试，最多 3 次（共最多 4 次请求）
 - 页面里**不存**记录数组：查询一律查库（`GET /api/browser/network`），所以重页面也不会超时

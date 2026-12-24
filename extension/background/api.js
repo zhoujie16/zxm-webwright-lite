@@ -51,6 +51,17 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** 把 localhost 换成 127.0.0.1 再比，避免服务地址写法不同导致漏判 */
+function normalizeHost(text) {
+  return String(text || '').replace(/\/\/localhost(?=[:/]|$)/, '//127.0.0.1');
+}
+
+/** 请求是不是打给我们自己后端的（/ui 页面自己的轮询与查询）——这种不入库，否则记录表被自己刷爆 */
+function isOwnBackendRequest(record, base) {
+  const b = normalizeHost(base);
+  return normalizeHost(record.url).startsWith(b) || normalizeHost(record.pageUrl).startsWith(b);
+}
+
 /**
  * 上报单条网络记录到后端落库
  * 补上 tabId 与 client 后 POST，失败等 10 秒重试，最多 3 次；整条链路不阻塞消息发送方
@@ -58,6 +69,8 @@ function sleep(ms) {
 async function uploadNetworkRecord(record, sender) {
   const base = await baseURL();
   if (!base) return;
+  // 看 /ui 页面时的请求（/api/browser/status 每 5 秒一次）不记，免得把自己刷进记录表
+  if (isOwnBackendRequest(record, base)) return;
   const client = await readClientName();
   const payload = {
     ...record,
