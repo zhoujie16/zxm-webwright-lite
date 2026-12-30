@@ -23,7 +23,7 @@ Base URL：`http://127.0.0.1:50050`
 | HTTP | body | 说明 |
 |---|---|---|
 | 200 | `{"ok":false,"error":"..."}` | 指令执行失败（元素找不到、页面报错）—— 响应成功但 `ok:false` |
-| 400 | **纯文本**：`url required` / `code required` / `tabId required` / `ref required` / `selector required` / `ref or selector required` / `url 或 selector 至少给一个` / `invalid json` | 参数没给或 JSON 解析不了。⚠️ 这几个走的是 `http.Error`，**不是 JSON**，别去 `json.Unmarshal` |
+| 400 | **纯文本**：`url required` / `code required` / `tabId required` / `ref required` / `selector required` / `ref or selector required` / `url 或 selector 至少给一个` / `key or code required` / `type must be tap, down or up` / `type must be click, down, up or move` / `invalid json` | 参数没给、取值非法或 JSON 解析不了。⚠️ 这几个走的是 `http.Error`，**不是 JSON**，别去 `json.Unmarshal` |
 | 400 | `{"ok":false,"error":"invalid id"}` | `DELETE /api/browser/network/records/{id}` 的 id 不是正整数（这个是 JSON） |
 | 401 | `{"ok":false,"error":"未登录或凭证已失效"}` | token 没带或填错 |
 | 404 | `{"ok":false,"error":"not found"}` | 路径不存在（`/api/*` 统一回 JSON 404） |
@@ -64,6 +64,9 @@ POST /api/auth/login
 | 页面元素快照 | POST | `/api/browser/snapshot` | [browser/snapshot.md](browser/snapshot.md) |
 | 读取文本 / HTML | GET、POST | `/api/browser/text` | [browser/text.md](browser/text.md) |
 | 点击元素 | POST | `/api/browser/click` | [browser/click.md](browser/click.md) |
+| 键盘事件（合成） | POST | `/api/browser/key` | [browser/key.md](browser/key.md) |
+| 坐标鼠标事件（合成） | POST | `/api/browser/mouse` | [browser/mouse.md](browser/mouse.md) |
+| 视频抓帧 | POST | `/api/browser/frame` | [browser/frame.md](browser/frame.md) |
 | 输入文本 | POST | `/api/browser/input` | [browser/input.md](browser/input.md) |
 | 等元素出现 | POST | `/api/browser/wait` | [browser/wait.md](browser/wait.md) |
 | 滚动页面 | POST | `/api/browser/scroll` | [browser/scroll.md](browser/scroll.md) |

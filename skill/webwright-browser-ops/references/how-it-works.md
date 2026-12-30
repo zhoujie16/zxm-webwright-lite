@@ -130,7 +130,7 @@ CREATE INDEX IF NOT EXISTS idx_network_page_seq  ON browser_network_records(page
 | 抓 fetch / XHR | ✅ | 只这两类 |
 | 读**同源** iframe 正文 | ✅ | `js` 里取 `iframe.contentDocument.body.innerText` |
 | 读**跨域** iframe | ❌ | content script 只注入顶层框架（`all_frames: false`） |
-| canvas / video / 地图上按坐标操作 | ❌ | 没有坐标接口，只能按 DOM 元素 ref |
+| canvas / video / 地图上按坐标操作 | ✅ | `mouse` 视口坐标合成事件 + `frame` 抓视频帧；校验 `isTrusted` 的会失败 |
 | 页面 JS 里的变量 | ⚠️ | 只能通过 `js` 在页面内取 |
 | 单个返回值很大 | ⚠️ | 服务端不设上限，但几十 MB 一次回会很慢也吃内存，自己在 `code` 里裁字段 |
 

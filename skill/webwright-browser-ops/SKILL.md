@@ -89,6 +89,9 @@ curl -s -H "X-Auth-Token: $T" 'http://127.0.0.1:50050/api/browser/text'    # 当
 | POST | `/api/browser/snapshot` | 元素快照，每个元素带 `ref` |
 | GET | `/api/browser/text?tabId=&selector=&format=` | 读文本；`format=html` 拿 innerHTML |
 | POST | `/api/browser/click` | `{"ref":"e23"}` 或 `{"selector":"..."}` |
+| POST | `/api/browser/key` | 合成键盘事件 `{"key":"w","type":"tap"}` / `down` / `up`，`holdMs` 长按 |
+| POST | `/api/browser/mouse` | 视口坐标合成鼠标事件 `{"x":600,"y":400,"type":"click"}` |
+| POST | `/api/browser/frame` | 抓 `<video>` 当前帧回 JPEG base64 `{"selector":"video","maxWidth":960}` |
 | POST | `/api/browser/input` | `{"ref":"e5","text":"hello","submit":false}` |
 | POST | `/api/browser/wait` | 等元素出现 `{"selector":"...","timeout":5000}` |
 | POST | `/api/browser/scroll` | 滚动（触发懒加载）`{"dy":800,"times":3}` |
@@ -105,7 +108,7 @@ curl -s -H "X-Auth-Token: $T" 'http://127.0.0.1:50050/api/browser/text'    # 当
 - 一次快照只会认当前 DOM；列表页有 N 个同名「详情」按钮时，按 DOM 顺序取第 N 个的 ref。
 - 依次点开多条：先点页面自己的「返回」按钮（要重新 snapshot 拿 ref），没有再 `js` 里 `history.back()`。
 - 点击/输入是**合成事件**：页面若校验 `event.isTrusted`（滑块验证、风控表单）会失败 —— 这是扩展的天生限制，别硬试。
-- **没有坐标接口**：canvas / video / 地图上「按坐标点」做不到；只有 DOM 元素 ref。
+- 云游戏 / 画面型页面：`key` 发页面级键盘事件，`mouse` 按视口坐标点击（x/y 是视口 CSS 像素，先用 `js` 读 `getBoundingClientRect()` 换算），`frame` 抓 `<video>` 当前帧回 base64。`key` 的 `down`/`up` 必须成对。
 
 ## 抓页面请求（`/api/browser/network`）
 
@@ -169,7 +172,7 @@ curl -s -H "X-Auth-Token: $T" -H 'Content-Type: application/json' \
 | 抓 fetch / XHR | ✅ | 只这两类；img/script/css 资源不记 |
 | 读**同源** iframe 正文 | ✅ | `js` 里 `iframe.contentDocument.body.innerText` |
 | 读**跨域** iframe | ❌ | content script 只注入顶层框架；`snapshot` 0 元素、`network` 0 条常是这个指纹 |
-| canvas / video / 地图上按坐标操作 | ❌ | 没有坐标接口（要坐标只能换 Playwright+CDP，另行决定） |
+| canvas / video / 地图上按坐标操作 | ✅ | `mouse`（视口坐标合成事件）+ `frame` 抓视频帧；合成事件，`isTrusted` 校验的会失败 |
 | 滑块验证、验证码 | ❌ | 合成事件过不了风控，直接交给用户手动做 |
 | 页面 JS 里的变量 | ⚠️ | 要从页面内取（`js`），外部进程读不到 |
 | 用户浏览器里已登录的站点 | ✅ | 这就是本方案的核心价值 |

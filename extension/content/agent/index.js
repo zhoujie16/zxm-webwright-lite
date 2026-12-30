@@ -10,6 +10,9 @@
     read: (payload) => NS.agent.read(payload),
     click: (payload) => NS.agent.click(payload),
     input: (payload) => NS.agent.input(payload),
+    key: (payload) => NS.agent.key(payload),
+    mouse: (payload) => NS.agent.mouse(payload),
+    frame: (payload) => NS.agent.frame(payload),
     wait: (payload) => NS.agent.wait(payload),
   };
 

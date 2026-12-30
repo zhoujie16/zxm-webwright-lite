@@ -18,6 +18,7 @@ server/                                  Go 后端（源码）
         ├── routes.go                    路由注册（唯一的地方，加接口改这里）
         ├── agent.go                     /api/agent WebSocket + /api/browser/status + dispatch()
         ├── browser.go                   tabs/bookmarks/snapshot/text/click/input/wait/scroll/js/open/close
+        ├── browser_input.go             /api/browser/key、mouse、frame（键盘 / 坐标鼠标 / 视频抓帧）
         ├── image.go                     /api/browser/image
         ├── network_admin.go             /api/browser/network 查询 + records 上报/删除
         ├── network.go                   查询结果组装、pick 投影、path 取值
@@ -38,7 +39,7 @@ extension/                               Chrome MV3 扩展（也是源码，无�
 │   └── debug.js                         Eruda 调试面板注入（开关 zxm_eruda_enabled，默认关）
 ├── content/
 │   ├── ns.js                            命名空间 window.ZXM_WB 初始化
-│   ├── agent/{dom,snapshot,actions,wait,index}.js   页面代理（隔离世界）：snapshot/read/click/input/wait
+│   ├── agent/{dom,snapshot,actions,wait,index}.js   页面代理（隔离世界）：snapshot/read/click/input/key/mouse/frame/wait
 │   └── net/{hook,bridge}.js             网络 hook（主世界）+ 桥接（隔离世界）
 ├── popup/                               工具栏弹窗（状态 + 服务地址/token + 两个开关）
 └── vendor/eruda.js                      Eruda 3.x，调试面板
