@@ -75,7 +75,7 @@ export function readServerToken() {
 }
 
 /** 指令通道地址：https 走 wss；WebSocket 加不了自定义头，token 只能走查询参数；
- *  server 参数把当前配置的服务地址上报给后端，供 TikTok 文件回传等场景复用 */
+ *  server 参数把当前配置的服务地址上报给后端复用 */
 export function serverWS(base, token, client) {
   const wsBase = base.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:');
   const params = new URLSearchParams();

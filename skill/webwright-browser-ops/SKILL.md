@@ -108,7 +108,7 @@ curl -s -H "X-Auth-Token: $T" 'http://127.0.0.1:50050/api/browser/text'    # 当
 - 一次快照只会认当前 DOM；列表页有 N 个同名「详情」按钮时，按 DOM 顺序取第 N 个的 ref。
 - 依次点开多条：先点页面自己的「返回」按钮（要重新 snapshot 拿 ref），没有再 `js` 里 `history.back()`。
 - 点击/输入是**合成事件**：页面若校验 `event.isTrusted`（滑块验证、风控表单）会失败 —— 这是扩展的天生限制，别硬试。
-- 云游戏 / 画面型页面：`key` 发页面级键盘事件，`mouse` 按视口坐标点击（x/y 是视口 CSS 像素，先用 `js` 读 `getBoundingClientRect()` 换算），`frame` 抓 `<video>` 当前帧回 base64。`key` 的 `down`/`up` 必须成对。
+- 画面型页面（canvas / video）：`key` 发页面级键盘事件，`mouse` 按视口坐标点击（x/y 是视口 CSS 像素，先用 `js` 读 `getBoundingClientRect()` 换算），`frame` 抓 `<video>` 当前帧回 base64。`key` 的 `down`/`up` 必须成对。
 
 ## 抓页面请求（`/api/browser/network`）
 

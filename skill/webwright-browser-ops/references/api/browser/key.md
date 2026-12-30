@@ -1,6 +1,6 @@
 # POST /api/browser/key
 
-在页面派发**合成键盘事件**（`KeyboardEvent`，`isTrusted=false`，由 content script 在页面里对 `document.body` 派发）。适合云游戏、网页画面型应用这类页面级键盘监听；需要被页面接受合成事件才有效。
+在页面派发**合成键盘事件**（`KeyboardEvent`，`isTrusted=false`，由 content script 在页面里对 `document.body` 派发）。适合 canvas / 视频画面这类页面级键盘监听；需要被页面接受合成事件才有效。
 
 请求：
 
